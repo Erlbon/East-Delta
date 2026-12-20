@@ -43,7 +43,7 @@ h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: i
   <div class="back">
     <canvas id="backglass" width="800" height="940" role="img"></canvas>
     <p id="status" aria-live="polite"></p>
-    <p class="keys">Click the machine, then: ← → or Shift for flippers, hold Space to launch, Enter for a new game.</p>
+    <p class="keys">Click the machine, then: ← → or Shift for flippers, hold Space to launch, Enter for a new game, M for sound on or off.</p>
   </div>
   <canvas id="table" width="800" height="1600" aria-label="Pinball playfield"></canvas>
 </main>
@@ -356,8 +356,93 @@ function draw() {
   if (element.textContent !== status) element.textContent = status;
 }
 
+// Sounds are synthesised, so there are no audio files to license or load.
+let audio, out, noise, heard, muted = false;
+
+function openAudio(context) {
+  audio = context;
+  out = audio.createDynamicsCompressor();
+  out.connect(audio.destination);
+  noise = audio.createBuffer(1, audio.sampleRate / 2, audio.sampleRate);
+  const samples = noise.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+}
+
+// Plays a source that starts at full level and dies away.
+function strike(source, through, when, length, level) {
+  const gain = audio.createGain(), at = audio.currentTime + when;
+  gain.gain.setValueAtTime(level, at);
+  gain.gain.exponentialRampToValueAtTime(.001, at + length);
+  (through ? source.connect(through) : source).connect(gain).connect(out);
+  source.start(at);
+  source.stop(at + length);
+}
+
+// Wood and solenoids: a burst of noise around one pitch.
+function knock(pitch, length, level, when = 0) {
+  const filter = audio.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = pitch;
+  const source = audio.createBufferSource();
+  source.buffer = noise;
+  strike(source, filter, when, length, level);
+}
+
+function tone(pitch, length, level, when = 0) {
+  const source = audio.createOscillator();
+  source.frequency.value = pitch;
+  strike(source, null, when, length, level);
+}
+
+// A chime bar: overtones that are out of tune with each other and fade faster.
+function chime(pitch, length, level, when = 0) {
+  tone(pitch, length, level, when);
+  tone(pitch * 2.76, length / 2, level * .4, when);
+  tone(pitch * 5.4, length / 4, level * .2, when);
+}
+
+const sounds = {
+  bumper() { knock(1800, .05, 1.5); tone(140, .08, .3); chime(1320, .25, .05); },
+  sling() { knock(1200, .06, 2.5); },
+  target() { knock(700, .07, 2.5); chime(880, .5, .15); },
+  flipperUp() { knock(450, .07, 2.5); tone(90, .1, .35); },
+  flipperDown() { knock(300, .05, 8); },
+  launch() { knock(900, .12, 2.5); tone(200, .2, .3); },
+  leg() { [660, 880, 1100, 1320].forEach((pitch, i) => chime(pitch, .8, .16, i * .14)); },
+  drain() { [0, .12, .27].forEach((when, i) => knock(350 - i * 80, .09, 4, when)); },
+  over() { [880, 660, 440].forEach((pitch, i) => chime(pitch, 1.1, .18, i * .3)); },
+};
+
+function play(name) {
+  if (audio && !muted) sounds[name]();
+}
+
+// What the table did since the last frame, read from its state so the rules stay free of sound.
+const snapshot = g => ({
+  bumpers: [...g.bumperFlash], slings: [...g.slingFlash], down: [...g.down], resetIn: g.resetIn,
+  balls: g.balls, charge: g.charge, left: g.input.left, right: g.input.right,
+});
+
+function listen() {
+  const was = heard, is = heard = snapshot(game);
+  if (is.bumpers.some((t, i) => t > was.bumpers[i])) play('bumper');
+  if (is.slings.some((t, i) => t > was.slings[i])) play('sling');
+  // The set timer only starts when all three targets are down, which is when a leg is reached.
+  if (is.resetIn > was.resetIn) play('leg');
+  else if (is.down.some((down, i) => down && !was.down[i])) play('target');
+  for (const side of ['left', 'right']) {
+    if (!game.over && is[side] !== was[side]) play(is[side] ? 'flipperUp' : 'flipperDown');
+  }
+  if (was.charge > 0 && is.charge === 0 && game.ball?.vy < -500) play('launch');
+  if (is.balls < was.balls) play(game.over ? 'over' : 'drain');
+}
+
 const keys = { ArrowLeft: 'left', ShiftLeft: 'left', ArrowRight: 'right', ShiftRight: 'right', Space: 'plunge' };
 addEventListener('keydown', e => {
+  // Browsers only allow sound after the player has done something.
+  if (!audio) openAudio(new AudioContext());
+  audio.resume();
+  if (e.code === 'KeyM' && !e.repeat) muted = !muted;
   if (e.code === 'Enter' && game.over) game = Table.newGame();
   if (keys[e.code]) {
     e.preventDefault();
@@ -372,11 +457,13 @@ addEventListener('blur', () => { game.input = { left: false, right: false, plung
 function start(saved) {
   game = saved.score === undefined ? Table.newGame() : saved;
   window.claude?.hot?.snapshot(() => game);
+  heard = snapshot(game);
   let last = performance.now();
   requestAnimationFrame(function frame(now) {
     // Played at 0.8 of real time: slows the ball without changing its paths.
     Table.advance(game, 0.8 * Math.max(0, Math.min(0.033, (now - last) / 1000)));
     last = now;
+    listen();
     draw();
     requestAnimationFrame(frame);
   });
