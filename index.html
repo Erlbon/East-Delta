@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>East Delta: The Africa Airship</title>
+<meta name="claude:search" content="A 2D pinball game in the style of a 1950s German arcade machine, about the 1917 Africa flight of the Zeppelin L 59. Play with the keyboard: flippers, a plunger, mushroom bumpers and drop targets that light route lamps on a painted backglass. Three balls, with the score shown on numbered lamps.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&family=Yellowtail&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* A wooden cabinet in a dark room. Layout: backglass beside the playfield, above it on a tall window. */
+:root {
+  color-scheme: dark;
+  --room: #0d0b0a;
+  --wood: #6a3a1c;
+  --wood-dark: #3f2110;
+  --cream: #ead9ae;
+  --red: #d3261b;
+  --yellow: #f4c21f;
+  --script: "Yellowtail", "Segoe Script", cursive;
+  --figures: "Oswald", "Arial Narrow", sans-serif;
+  --body: "Source Sans 3", system-ui, sans-serif;
+}
+html, body { height: 100%; margin: 0; background: var(--room); color: var(--cream); font-family: var(--body); }
+main { box-sizing: border-box; height: 100%; display: flex; justify-content: center; align-items: center; gap: 20px; padding: 16px; }
+canvas { display: block; box-sizing: border-box; border: 10px solid var(--wood); border-radius: 8px; box-shadow: 0 0 0 3px var(--wood-dark), 0 14px 40px #000; object-fit: contain; background: var(--wood-dark); }
+.back { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(440px, 45vw); max-height: 100%; }
+#backglass { width: 100%; min-height: 0; aspect-ratio: 400 / 470; }
+#table { height: 100%; aspect-ratio: 1 / 2; max-width: 50vw; }
+h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#status { margin: 0; min-height: 1.4em; color: var(--yellow); font-size: 1.15rem; text-align: center; }
+.keys { margin: 0; font-size: .85rem; opacity: .7; text-align: center; }
+@media (max-aspect-ratio: 1/1) {
+  main { flex-direction: column; gap: 8px; }
+  .back { flex: 2; min-height: 0; width: 100%; max-height: none; }
+  #backglass { flex: 1; width: auto; max-width: 100%; }
+  #table { flex: 3; min-height: 0; height: auto; max-width: 100%; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>East Delta: The Africa Airship</h1>
+  <div class="back">
+    <canvas id="backglass" width="800" height="940" role="img"></canvas>
+    <p id="status" aria-live="polite"></p>
+    <p class="keys">Click the machine, then: ← → or Shift for flippers, hold Space to launch, Enter for a new game.</p>
+  </div>
+  <canvas id="table" width="800" height="1600" aria-label="Pinball playfield"></canvas>
+</main>
+<script src="table.js"></script>
+<script>
+const css = getComputedStyle(document.documentElement);
+const [wood, woodDark, cream, red, yellow, script, figures] =
+  ['--wood', '--wood-dark', '--cream', '--red', '--yellow', '--script', '--figures'].map(n => css.getPropertyValue(n).trim());
+const glass = document.getElementById('backglass');
+const back = glass.getContext('2d');
+const ctx = document.getElementById('table').getContext('2d');
+
+// Coastlines as [longitude, latitude], rough enough for a painted globe.
+const coasts = [
+  [[-6,36],[10,37],[11,33],[19,30],[20,32],[25,32],[32,31],[34,28],[37,21],[39,15],[43,11],[51,12],[44,1],[40,-3],[39,-7],[40,-15],[35,-24],[26,-34],[19,-35],[15,-27],[12,-17],[14,-11],[9,-1],[9,4],[4,6],[-8,4],[-17,15],[-16,21],[-10,31]],
+  [[-9,37],[-9,43],[-2,44],[-5,48],[8,54],[12,56],[20,55],[30,60],[40,62],[55,55],[50,45],[38,45],[30,46],[28,43],[29,41],[23,40],[23,37],[20,40],[13,46],[12,44],[18,40],[16,38],[10,44],[3,43],[0,39],[-5,36]],
+  [[35,30],[36,36],[45,40],[60,37],[62,25],[56,26],[59,22],[52,16],[43,13],[39,21]],
+];
+let game;
+
+function path(c, points, close) {
+  c.beginPath();
+  points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+  if (close) c.closePath();
+}
+
+function fillPath(c, points, style) {
+  c.fillStyle = style;
+  path(c, points, true);
+  c.fill();
+}
+
+function disc(c, x, y, r, style) {
+  c.fillStyle = style;
+  c.beginPath();
+  c.arc(x, y, r, 0, Math.PI * 2);
+  c.fill();
+}
+
+// A highlight up and to the left, so flat shapes read as domes and balls.
+function dome(c, x, y, r, light, dark) {
+  const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
+  g.addColorStop(0, light);
+  g.addColorStop(1, dark);
+  return g;
+}
+
+function text(c, words, x, y, font, style, maxWidth) {
+  c.font = font;
+  c.fillStyle = style;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(words, x, y, maxWidth);
+}
+
+// Orthographic projection centred on 25° east.
+function projector(cx, cy, r, centreLat) {
+  const rad = Math.PI / 180, p0 = centreLat * rad;
+  return ([lon, lat]) => {
+    const l = (lon - 25) * rad, p = lat * rad;
+    return [cx + r * Math.cos(p) * Math.sin(l), cy - r * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l))];
+  };
+}
+
+function globe(c, cx, cy, r, centreLat, ocean, land) {
+  const at = projector(cx, cy, r, centreLat);
+  disc(c, cx, cy, r, ocean);
+  c.save();
+  c.clip();
+  for (const coast of coasts) fillPath(c, coast.map(at), land);
+  c.strokeStyle = '#0003';
+  c.lineWidth = 1;
+  for (let lon = -35; lon <= 85; lon += 20) {
+    path(c, Array.from({ length: 33 }, (_, i) => at([lon, -80 + i * 5])));
+    c.stroke();
+  }
+  for (let lat = -40; lat <= 60; lat += 20) {
+    path(c, Array.from({ length: 25 }, (_, i) => at([-35 + i * 5, lat])));
+    c.stroke();
+  }
+  c.restore();
+}
+
+function airship(c, x, y, length) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(-.07);
+  c.scale(length / 180, length / 180);
+  fillPath(c, [[-58, -8], [-92, -34], [-74, -2], [-74, 2], [-92, 34], [-58, 8]], '#c4211a');
+  for (const [gx, w] of [[-34, 20], [18, 30]]) {
+    fillPath(c, [[gx, 23], [gx + w, 23], [gx + w - 4, 33], [gx + 4, 33]], '#8a1a12');
+    disc(c, gx - 2, 29, 2, cream);
+    c.fillStyle = '#d8dde0';
+    c.fillRect(gx - 3, 20, 1.5, 18);
+  }
+  const g = c.createLinearGradient(0, -22, 0, 22);
+  g.addColorStop(0, '#ff7a5c');
+  g.addColorStop(.35, red);
+  g.addColorStop(1, '#5a0f08');
+  c.fillStyle = g;
+  c.beginPath();
+  c.ellipse(0, 0, 90, 22, 0, 0, Math.PI * 2);
+  c.fill();
+  for (let i = -4; i <= 4; i++) disc(c, i * 11, 7, 1.6, yellow);
+  text(c, 'L 59', 8, -5, `13px ${figures}`, cream);
+  c.restore();
+}
+
+function lamp(c, x, y, w, h, lit, label, size) {
+  c.fillStyle = lit ? '#fff2a0' : '#b3341c';
+  c.shadowColor = '#ffd34d';
+  c.shadowBlur = lit ? 14 : 0;
+  c.beginPath();
+  c.roundRect(x, y, w, h, 2);
+  c.fill();
+  c.shadowBlur = 0;
+  c.strokeStyle = yellow;
+  c.lineWidth = 1.5;
+  c.stroke();
+  text(c, label, x + w / 2, y + h / 2, `${size}px ${figures}`, '#240802');
+}
+
+function drawBackglass() {
+  const c = back;
+  c.setTransform(2, 0, 0, 2, 0, 0);
+  c.fillStyle = '#0a0908';
+  c.fillRect(0, 0, 400, 470);
+
+  // One row of lamps per digit of the score.
+  [100000, 10000, 1000, 100, 10].forEach((unit, row) => {
+    const digit = Math.floor(game.score / unit) % 10;
+    for (let d = 1; d <= 9; d++) {
+      lamp(c, 8 + (d - 1) * 43, 8 + row * 17, 40, 14, d === digit, (d * unit).toLocaleString('en-GB'), 10);
+    }
+  });
+  lamp(c, 14, 104, 28, 36, game.score === 0, '0', 24);
+
+  globe(c, 200, 252, 112, 10, yellow, '#100c08');
+  airship(c, 200, 250, 330);
+
+  c.save();
+  c.translate(262, 126);
+  c.rotate(-.08);
+  c.font = `50px ${script}`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.lineWidth = 5;
+  c.strokeStyle = yellow;
+  c.strokeText('Africa Airship', 0, 0, 240);
+  text(c, 'Africa Airship', 0, 0, `50px ${script}`, red, 240);
+  c.restore();
+
+  text(c, 'BALLS', 32, 296, `13px ${figures}`, cream);
+  for (let i = 0; i < 3; i++) {
+    disc(c, 32, 316 + i * 24, 9, i < game.balls ? dome(c, 32, 316 + i * 24, 9, '#fff6d0', '#e09a10') : '#3b2410');
+  }
+  text(c, 'KM', 366, 326, `13px ${figures}`, cream);
+  lamp(c, 340, 338, 52, 30, game.leg > 0, Table.legs[game.leg].km, 17);
+
+  Table.legs.forEach((leg, i) => {
+    const x = 8 + i * 78;
+    lamp(c, x, 388, 72, 38, i <= game.leg, i + 1, 24);
+    text(c, leg.name.toUpperCase(), x + 36, 438, `11px ${figures}`, i <= game.leg ? yellow : cream);
+  });
+  text(c, 'EAST DELTA', 200, 458, `13px ${figures}`, cream);
+
+  const label = `Score ${game.score}, ${game.balls} balls left, ${Table.legs[game.leg].name}`;
+  if (glass.getAttribute('aria-label') !== label) glass.setAttribute('aria-label', label);
+}
+
+// Chrome rail: its shadow on the board, then the steel and a highlight.
+function rail(s, width) {
+  for (const [dx, dy, w, style] of [[3, 4, width, '#0006'], [0, 0, width, '#737a80'], [-1, -1, width * .35, '#f4f7f8']]) {
+    ctx.lineWidth = w;
+    ctx.strokeStyle = style;
+    path(ctx, [[s.ax + dx, s.ay + dy], [s.bx + dx, s.by + dy]]);
+    ctx.stroke();
+  }
+}
+
+function drawBoard() {
+  ctx.fillStyle = woodDark;
+  ctx.fillRect(0, 0, 400, 800);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(200, 200, 190, Math.PI, 0);
+  ctx.lineTo(390, 800);
+  ctx.lineTo(10, 800);
+  ctx.closePath();
+  const steel = ctx.createLinearGradient(0, 0, 400, 800);
+  steel.addColorStop(0, '#77736a');
+  steel.addColorStop(.5, '#5b574e');
+  steel.addColorStop(1, '#423f39');
+  ctx.fillStyle = steel;
+  ctx.fill();
+  ctx.clip();
+
+  ctx.strokeStyle = '#c9a44a33';
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 24; i++) {
+    const a = i * Math.PI / 12;
+    path(ctx, [[185, 315], [185 + 600 * Math.cos(a), 315 + 600 * Math.sin(a)]]);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = .6;
+  globe(ctx, 185, 315, 108, 10, '#d6b23c', '#33302a');
+  ctx.globalAlpha = 1;
+
+  // The pinned arch behind the rail.
+  ctx.lineWidth = 20;
+  ctx.strokeStyle = cream;
+  ctx.beginPath();
+  ctx.arc(200, 200, 173, Math.PI, 0);
+  ctx.stroke();
+  for (let i = 1; i < 40; i++) {
+    const a = Math.PI * (1 + i / 40);
+    disc(ctx, 200 + 173 * Math.cos(a), 200 + 173 * Math.sin(a), 2.4, '#4a453b');
+  }
+  [...'AFRICA AIRSHIP'].forEach((letter, i, all) => {
+    const a = Math.PI * (1.24 + .52 * i / (all.length - 1));
+    ctx.save();
+    ctx.translate(200 + 143 * Math.cos(a), 200 + 143 * Math.sin(a));
+    ctx.rotate(a + Math.PI / 2);
+    text(ctx, letter, 0, 0, `24px ${figures}`, '#ff4a32');
+    ctx.restore();
+  });
+
+  // Painted side stripes.
+  ctx.lineWidth = 4;
+  for (const [x, style] of [[16, red], [21, yellow], [355, red], [350, yellow]]) {
+    ctx.strokeStyle = style;
+    path(ctx, [[x, 210], [x, 800]]);
+    ctx.stroke();
+  }
+  text(ctx, 'EAST DELTA', 185, 778, `15px ${figures}`, cream);
+  ctx.restore();
+}
+
+// A mushroom bumper: a metal skirt at its true size, with the coloured cap raised above it.
+const caps = { red: ['#ff9a80', '#a80f0a'], yellow: ['#fff09a', '#d29400'], green: ['#9bf0aa', '#0f6b34'] };
+function bumper(b, lit) {
+  disc(ctx, b.x + 6, b.y + 9, b.r, '#0007');
+  disc(ctx, b.x, b.y, b.r, dome(ctx, b.x, b.y, b.r, '#fff', '#666d74'));
+  ctx.shadowColor = '#fff1a8';
+  ctx.shadowBlur = lit ? 30 : 0;
+  const [light, dark] = caps[b.cap];
+  disc(ctx, b.x, b.y - 4, b.r - 1, dome(ctx, b.x, b.y - 4, b.r - 1, lit ? '#fff' : light, lit ? light : dark));
+  ctx.shadowBlur = 0;
+  disc(ctx, b.x, b.y - 4, 3, dome(ctx, b.x, b.y - 4, 3, '#fff', '#555b61'));
+}
+
+function draw() {
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  drawBoard();
+
+  for (const w of Table.walls) rail(w, w.r * 2);
+  rail(Table.gate, 2);
+
+  [[[80, 590], [80, 650], [110, 668]], [[290, 590], [290, 650], [260, 668]]].forEach((points, i) => {
+    fillPath(ctx, points, game.slingFlash[i] ? '#fff3c4' : wood);
+    const s = Table.slings[i];
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = red;
+    path(ctx, [[s.ax, s.ay], [s.bx, s.by]]);
+    ctx.stroke();
+    for (const [x, y] of points) disc(ctx, x, y, 5, dome(ctx, x, y, 5, '#fff', '#555b61'));
+  });
+
+  // The white collar under the centre bumper.
+  const centre = Table.bumpers[1];
+  disc(ctx, centre.x, centre.y, centre.r + 7, cream);
+  Table.bumpers.forEach((b, i) => bumper(b, game.bumperFlash[i] > 0));
+
+  Table.targets.forEach((t, i) => {
+    ctx.lineWidth = t.r * 2;
+    ctx.strokeStyle = game.down[i] ? '#2b2820' : '#fff2d0';
+    path(ctx, [[t.ax, t.ay], [t.bx, t.by]]);
+    ctx.stroke();
+  });
+
+  Table.flippers.forEach((f, i) => {
+    const a = game.angle[i];
+    const tip = [f.x + Table.FLIPPER_LEN * Math.cos(a), f.y + Table.FLIPPER_LEN * Math.sin(a)];
+    for (const [dx, dy, w, style] of [[3, 5, 0, '#0005'], [0, 0, 0, red], [0, 0, -5, '#f6efdc']]) {
+      ctx.lineWidth = Table.FLIPPER_R * 2 + w;
+      ctx.strokeStyle = style;
+      path(ctx, [[f.x + dx, f.y + dy], [tip[0] + dx, tip[1] + dy]]);
+      ctx.stroke();
+    }
+    disc(ctx, f.x, f.y, 4, dome(ctx, f.x, f.y, 4, '#fff', '#555b61'));
+  });
+
+  ctx.strokeStyle = '#aab0b5';
+  ctx.lineWidth = 2;
+  path(ctx, Array.from({ length: 7 }, (_, i) => [i % 2 ? 383 : 367, 782 + i * (2 + game.charge * 1.5)]));
+  ctx.stroke();
+
+  if (game.ball) {
+    const { x, y } = game.ball, r = Table.BALL_R;
+    disc(ctx, x + 4, y + 6, r, '#0006');
+    disc(ctx, x, y, r, dome(ctx, x, y, r, '#fff', '#3d444c'));
+  }
+
+  drawBackglass();
+  const next = Table.legs[game.leg + 1];
+  const status = game.message || (next ? `Knock down all three targets to reach ${next.name}` : 'Over the Nile');
+  const element = document.getElementById('status');
+  if (element.textContent !== status) element.textContent = status;
+}
+
+const keys = { ArrowLeft: 'left', ShiftLeft: 'left', ArrowRight: 'right', ShiftRight: 'right', Space: 'plunge' };
+addEventListener('keydown', e => {
+  if (e.code === 'Enter' && game.over) game = Table.newGame();
+  if (keys[e.code]) {
+    e.preventDefault();
+    game.input[keys[e.code]] = true;
+  }
+});
+addEventListener('keyup', e => {
+  if (keys[e.code]) game.input[keys[e.code]] = false;
+});
+addEventListener('blur', () => { game.input = { left: false, right: false, plunge: false }; });
+
+function start(saved) {
+  game = saved.score === undefined ? Table.newGame() : saved;
+  window.claude?.hot?.snapshot(() => game);
+  let last = performance.now();
+  requestAnimationFrame(function frame(now) {
+    // Played at 0.8 of real time: slows the ball without changing its paths.
+    Table.advance(game, 0.8 * Math.max(0, Math.min(0.033, (now - last) / 1000)));
+    last = now;
+    draw();
+    requestAnimationFrame(frame);
+  });
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
