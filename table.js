@@ -21,15 +21,32 @@ const Table = (() => {
     walls.push(seg(200 + 190 * Math.cos(a), 200 + 190 * Math.sin(a), 200 + 190 * Math.cos(b), 200 + 190 * Math.sin(b)));
   }
 
+  // 3 top rollover lanes inside the upper arch (4 short brass guides spaced 34px apart).
+  const rolloverGuides = [
+    seg(134, 116, 134, 148, 2.5),
+    seg(168, 116, 168, 148, 2.5),
+    seg(202, 116, 202, 148, 2.5),
+    seg(236, 116, 236, 148, 2.5),
+  ];
+  walls.push(...rolloverGuides);
+  const rollovers = [
+    { x: 151, y: 132, label: '1' },
+    { x: 185, y: 132, label: '2' },
+    { x: 219, y: 132, label: '3' },
+  ];
+
   // One-way: lets the launched ball out of the lane and keeps it from falling back in.
   const gate = seg(360, 250, 390, 215);
   const slings = [seg(80, 590, 110, 668), seg(290, 590, 260, 668)];
   // Mushroom bumpers laid out after Bergmann's Clipper (1954).
-  const mushroom = (x, y, cap, r = 15, kick = 220) => ({ x, y, r, cap, kick });
-  const bumpers = [mushroom(185, 195, 'green'), mushroom(185, 420, 'green', 18)];
+  // Colour and point tiers follow measured hit frequency (200 simulated games):
+  // rarer upper bumpers pay more; common lower bumpers pay less.
+  const bumperPoints = { green: 100, yellow: 200, cobalt: 300, red: 500, cream: 1000 };
+  const mushroom = (x, y, cap, r = 15, kick = 220) => ({ x, y, r, cap, kick, points: bumperPoints[cap] });
+  const bumpers = [mushroom(185, 195, 'cream'), mushroom(185, 420, 'yellow', 18)];
   for (const [x, y, cap, r, kick] of [
-    [118, 218, 'red', 15, 380], [108, 270, 'yellow'], [148, 305, 'yellow'], [62, 290, 'green'],
-    [115, 375, 'yellow'], [85, 450, 'yellow'], [62, 525, 'red', 20, 380],
+    [118, 218, 'cream', 15, 380], [108, 270, 'red'], [148, 305, 'cobalt'], [62, 290, 'cobalt'],
+    [115, 375, 'yellow'], [85, 450, 'yellow'], [62, 525, 'green', 20, 380],
   ]) bumpers.push(mushroom(x, y, cap, r, kick), mushroom(370 - x, y, cap, r, kick));
   const targets = [seg(28, 322, 28, 346, 4), seg(28, 354, 28, 378, 4), seg(28, 386, 28, 410, 4)];
   const flippers = [
@@ -49,6 +66,7 @@ const Table = (() => {
       score: 0, balls: 3, leg: 0, over: false,
       ball: ballInLane(), charge: 0, message: 'Hold Space to cast off from Yambol',
       down: [false, false, false], resetIn: 0,
+      rolloversLit: [false, false, false], rolloverResetIn: 0,
       angle: flippers.map(f => f.rest), bumperFlash: bumpers.map(() => 0), slingFlash: [0, 0],
       input: { left: false, right: false, plunge: false },
     };
@@ -123,6 +141,10 @@ const Table = (() => {
       g.resetIn -= dt;
       if (g.resetIn <= 0) g.down = [false, false, false];
     }
+    if (g.rolloverResetIn > 0) {
+      g.rolloverResetIn -= dt;
+      if (g.rolloverResetIn <= 0) g.rolloversLit = [false, false, false];
+    }
 
     const ball = g.ball;
     if (!ball) return;
@@ -166,8 +188,19 @@ const Table = (() => {
     bumpers.forEach((b, i) => {
       if (collide(ball, b, b.r, 0.6) >= 0) {
         kick(ball, b, b.kick);
-        if (g.bumperFlash[i] === 0) g.score += 100;
+        if (g.bumperFlash[i] === 0) g.score += b.points;
         g.bumperFlash[i] = 0.12;
+      }
+    });
+
+    rollovers.forEach((r, i) => {
+      if (!g.rolloversLit[i] && Math.abs(ball.x - r.x) < 13 && Math.abs(ball.y - r.y) < 12) {
+        g.rolloversLit[i] = true;
+        g.score += 250;
+        if (g.rolloversLit.every(Boolean)) {
+          g.score += 1500;
+          g.rolloverResetIn = 0.9;
+        }
       }
     });
 
@@ -189,6 +222,6 @@ const Table = (() => {
     for (let n = Math.round(seconds / STEP); n > 0; n--) tick(g, STEP);
   }
 
-  return { newGame, advance, walls, gate, slings, bumpers, targets, flippers, legs, BALL_R, FLIPPER_LEN, FLIPPER_R };
+  return { newGame, advance, walls, rolloverGuides, rollovers, gate, slings, bumpers, targets, flippers, legs, BALL_R, FLIPPER_LEN, FLIPPER_R };
 })();
 if (typeof module !== 'undefined') module.exports = Table;

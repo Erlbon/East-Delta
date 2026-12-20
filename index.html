@@ -3,37 +3,200 @@
 <head>
 <meta charset="utf-8">
 <title>East Delta: The Africa Airship</title>
-<meta name="claude:search" content="A 2D pinball game in the style of a 1950s German arcade machine, about the 1917 Africa flight of the Zeppelin L 59. Play with the keyboard: flippers, a plunger, mushroom bumpers and drop targets that light route lamps on a painted backglass. Three balls, with the score shown on numbered lamps.">
+<meta name="claude:search" content="A 2D pinball game in a 1930s Art Deco dark walnut and satinwood cabinet with brass and bakelite hardware, about the 1917 Africa flight of the Zeppelin L 59. Play with the keyboard: flippers, a plunger, mushroom bumpers and drop targets that light route lamps on a reverse-painted backglass.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&family=Yellowtail&family=Source+Sans+3:wght@400;600&display=swap">
 <style>
-/* A wooden cabinet in a dark room. Layout: backglass beside the playfield, above it on a tall window. */
+@font-face {
+  font-family: "Jost";
+  src: url("fonts/Jost-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Jost";
+  src: url("fonts/Jost-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Jost";
+  src: url("fonts/Jost-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* A lacquered dark walnut & satinwood 1930s Art Deco cabinet in a warm lamp-lit room. */
 :root {
   color-scheme: dark;
-  --room: #0d0b0a;
-  --wood: #6a3a1c;
-  --wood-dark: #3f2110;
-  --cream: #ead9ae;
-  --red: #d3261b;
-  --yellow: #f4c21f;
-  --script: "Yellowtail", "Segoe Script", cursive;
-  --figures: "Oswald", "Arial Narrow", sans-serif;
-  --body: "Source Sans 3", system-ui, sans-serif;
+  --room: #0b0806;
+  --walnut: #2d180d;
+  --walnut-deep: #160b05;
+  --satinwood: #c89759;
+  --brass: #c9a14e;
+  --brass-bright: #ecd084;
+  --brass-dark: #6f5120;
+  --ivory: #efe2c1;
+  --amber: #f3c45d;
+  --oxblood: #8c1e16;
+  --display: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
 }
-html, body { height: 100%; margin: 0; background: var(--room); color: var(--cream); font-family: var(--body); }
-main { box-sizing: border-box; height: 100%; display: flex; justify-content: center; align-items: center; gap: 20px; padding: 16px; }
-canvas { display: block; box-sizing: border-box; border: 10px solid var(--wood); border-radius: 8px; box-shadow: 0 0 0 3px var(--wood-dark), 0 14px 40px #000; object-fit: contain; background: var(--wood-dark); }
-.back { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(440px, 45vw); max-height: 100%; }
-#backglass { width: 100%; min-height: 0; aspect-ratio: 400 / 470; }
-#table { height: 100%; aspect-ratio: 1 / 2; max-width: 50vw; }
-h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#status { margin: 0; min-height: 1.4em; color: var(--yellow); font-size: 1.15rem; text-align: center; }
-.keys { margin: 0; font-size: .85rem; opacity: .7; text-align: center; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 42%, #24160e 0%, #120b07 52%, #070504 100%);
+  color: var(--ivory);
+  font-family: var(--display);
+}
+
+main {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  padding: 18px;
+}
+
+/* Real 4-piece mitered dark walnut cabinet frame: vertical stiles, horizontal rails. */
+.frame {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  padding: 13px;
+  background: #140a05;
+  border: 2px solid #0e0703;
+  box-shadow:
+    0 22px 52px rgba(0, 0, 0, 0.88),
+    0 6px 16px rgba(0, 0, 0, 0.72);
+}
+
+.miter {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+}
+.miter-t {
+  top: 0; left: 0; right: 0; height: 13px;
+  background:
+    linear-gradient(180deg, rgba(255, 232, 188, 0.20) 0%, rgba(255, 224, 175, 0.04) 45%, rgba(0, 0, 0, 0.34) 100%),
+    url("textures/dark-walnut-h.jpg") 0% 18% / 420px auto;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 13px 100%);
+}
+.miter-b {
+  bottom: 0; left: 0; right: 0; height: 13px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.14) 55%, rgba(0, 0, 0, 0.52) 100%),
+    url("textures/dark-walnut-h.jpg") 35% 74% / 420px auto;
+  clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 100%, 0 100%);
+}
+.miter-l {
+  top: 0; bottom: 0; left: 0; width: 13px;
+  background:
+    linear-gradient(90deg, rgba(255, 232, 188, 0.16) 0%, rgba(0, 0, 0, 0.08) 50%, rgba(0, 0, 0, 0.42) 100%),
+    url("textures/dark-walnut.jpg") 14% 0% / auto 420px;
+  clip-path: polygon(0 0, 100% 13px, 100% calc(100% - 13px), 0 100%);
+}
+.miter-r {
+  top: 0; bottom: 0; right: 0; width: 13px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.36) 0%, rgba(0, 0, 0, 0.12) 55%, rgba(0, 0, 0, 0.48) 100%),
+    url("textures/dark-walnut.jpg") 78% 40% / auto 420px;
+  clip-path: polygon(0 13px, 100% 0, 100% 100%, 0 calc(100% - 13px));
+}
+
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  z-index: 3;
+  border: 1.2px solid rgba(214, 178, 122, 0.48);
+}
+
+canvas {
+  display: block;
+  box-sizing: border-box;
+  object-fit: contain;
+  background: var(--walnut-deep);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(201, 161, 78, 0.35);
+}
+
+.back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(450px, 45vw);
+  max-height: 100%;
+}
+
+.back .frame {
+  width: 100%;
+  min-height: 0;
+}
+
+#backglass {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 400 / 470;
+}
+
+.table-frame {
+  height: 100%;
+  max-width: 50vw;
+}
+
+#table {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 1 / 2;
+  max-width: 100%;
+}
+
+h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#status {
+  margin: 2px 0 0;
+  min-height: 1.4em;
+  color: var(--amber);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 14px rgba(243, 196, 93, 0.25);
+}
+
+.keys {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  color: rgba(239, 226, 193, 0.68);
+  text-align: center;
+  padding-top: 6px;
+  border-top: 1px solid rgba(201, 161, 78, 0.25);
+  width: 92%;
+}
+
 @media (max-aspect-ratio: 1/1) {
-  main { flex-direction: column; gap: 8px; }
+  main { flex-direction: column; gap: 10px; padding: 12px; }
   .back { flex: 2; min-height: 0; width: 100%; max-height: none; }
-  #backglass { flex: 1; width: auto; max-width: 100%; }
-  #table { flex: 3; min-height: 0; height: auto; max-width: 100%; }
+  .back .frame { flex: 1; width: auto; max-width: 100%; }
+  #backglass { height: 100%; width: auto; max-width: 100%; }
+  .table-frame { flex: 3; min-height: 0; height: auto; max-width: 100%; }
+  #table { height: 100%; width: auto; max-width: 100%; }
 }
 </style>
 </head>
@@ -41,28 +204,226 @@ h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: i
 <main>
   <h1>East Delta: The Africa Airship</h1>
   <div class="back">
-    <canvas id="backglass" width="800" height="940" role="img"></canvas>
+    <div class="frame">
+      <span class="miter miter-t"></span><span class="miter miter-b"></span>
+      <span class="miter miter-l"></span><span class="miter miter-r"></span>
+      <canvas id="backglass" width="800" height="940" role="img"></canvas>
+    </div>
     <p id="status" aria-live="polite"></p>
     <p class="keys">Click the machine, then: ← → or Shift for flippers, hold Space to launch, Enter for a new game, M for sound on or off.</p>
   </div>
-  <canvas id="table" width="800" height="1600" aria-label="Pinball playfield"></canvas>
+  <div class="frame table-frame">
+    <span class="miter miter-t"></span><span class="miter miter-b"></span>
+    <span class="miter miter-l"></span><span class="miter miter-r"></span>
+    <canvas id="table" width="800" height="1600" aria-label="Pinball playfield"></canvas>
+  </div>
 </main>
 <script src="table.js"></script>
 <script>
-const css = getComputedStyle(document.documentElement);
-const [wood, woodDark, cream, red, yellow, script, figures] =
-  ['--wood', '--wood-dark', '--cream', '--red', '--yellow', '--script', '--figures'].map(n => css.getPropertyValue(n).trim());
 const glass = document.getElementById('backglass');
 const back = glass.getContext('2d');
-const ctx = document.getElementById('table').getContext('2d');
+const tableCanvas = document.getElementById('table');
+const ctx = tableCanvas.getContext('2d');
+const DISPLAY_FONT = '"Jost", "Futura", "Century Gothic", system-ui, sans-serif';
 
-// Coastlines as [longitude, latitude], rough enough for a painted globe.
+// Coastlines as [longitude, latitude], refined enough for an engraved Deco globe.
 const coasts = [
   [[-6,36],[10,37],[11,33],[19,30],[20,32],[25,32],[32,31],[34,28],[37,21],[39,15],[43,11],[51,12],[44,1],[40,-3],[39,-7],[40,-15],[35,-24],[26,-34],[19,-35],[15,-27],[12,-17],[14,-11],[9,-1],[9,4],[4,6],[-8,4],[-17,15],[-16,21],[-10,31]],
   [[-9,37],[-9,43],[-2,44],[-5,48],[8,54],[12,56],[20,55],[30,60],[40,62],[55,55],[50,45],[38,45],[30,46],[28,43],[29,41],[23,40],[23,37],[20,40],[13,46],[12,44],[18,40],[16,38],[10,44],[3,43],[0,39],[-5,36]],
   [[35,30],[36,36],[45,40],[60,37],[62,25],[56,26],[59,22],[52,16],[43,13],[39,21]],
 ];
+
+const PALETTE = {
+  ivory: '#efe2c1',
+  parchment: '#f6ebd0',
+  brass: '#c9a14e',
+  brassBright: '#f2d98e',
+  brassMid: '#a77f34',
+  brassDark: '#5d4217',
+  oxblood: '#8d1d15',
+  oxbloodBright: '#c9382a',
+  oxbloodDeep: '#490c08',
+  amber: '#d99522',
+  amberBright: '#ffe38a',
+  jade: '#176646',
+  jadeBright: '#61c496',
+  slateOcean: '#1a2d3a',
+};
+
 let game;
+let texturesReady = false;
+let woodDarkCanvas, woodDarkHorizCanvas, woodLightCanvas, woodCabinetCanvas, boardCache, backCache, ballSprite;
+
+// Deterministic PRNG for procedural wood grain, pores and brushed metal.
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Smooth 2D value noise for organic timber figure and curl.
+function makeNoise2D(seed, grid = 64) {
+  const rng = mulberry32(seed);
+  const vals = new Float32Array(grid * grid);
+  for (let i = 0; i < vals.length; i++) vals[i] = rng();
+  const fade = t => t * t * (3 - 2 * t);
+  const sample = (x, y) => {
+    const xi = Math.floor(x) % grid;
+    const yi = Math.floor(y) % grid;
+    const x0 = (xi + grid) % grid, y0 = (yi + grid) % grid;
+    const x1 = (x0 + 1) % grid, y1 = (y0 + 1) % grid;
+    const fx = fade(x - Math.floor(x));
+    const fy = fade(y - Math.floor(y));
+    const a = vals[y0 * grid + x0];
+    const b = vals[y0 * grid + x1];
+    const c = vals[y1 * grid + x0];
+    const d = vals[y1 * grid + x1];
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+  };
+  return (x, y) =>
+    sample(x, y) * 0.55 +
+    sample(x * 2.13 + 7.1, y * 2.13 + 3.7) * 0.30 +
+    sample(x * 4.31 + 1.9, y * 4.31 + 9.4) * 0.15;
+}
+
+/**
+ * Generates a tile-friendly high-resolution wood veneer canvas with warped growth rings,
+ * ribbon figure (chatoyance), fine open pores, and subtle French-polish depth.
+ */
+function buildWoodTexture({ w, h, seed, base, dark, light, ribbon, freqX, freqY, curl, poreStrength, streakCount }) {
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const c = cv.getContext('2d');
+  const img = c.createImageData(w, h);
+  const data = img.data;
+  const noiseA = makeNoise2D(seed, 48);
+  const noiseB = makeNoise2D(seed + 137, 64);
+  const rng = mulberry32(seed + 911);
+
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const warp = noiseA(nx * 3.8, ny * 1.15) * curl + noiseB(nx * 9.0, ny * 2.4) * (curl * 0.25);
+      // Warped longitudinal grain rings.
+      const ringVal = Math.sin((nx * freqX + warp) * Math.PI * 2 + ny * freqY);
+      const ring = Math.pow(0.5 + 0.5 * ringVal, 1.35);
+      // Secondary ribbon / Macassar figure across the grain.
+      const band = 0.5 + 0.5 * Math.sin((nx * ribbon + noiseA(nx * 2.1, ny * 0.7) * 2.4) * Math.PI);
+      // Fine tight fiber micro-variation.
+      const fiber = noiseB(nx * 46, ny * 5.5);
+      // Open vessel pores along the grain.
+      const poreNoise = noiseB(nx * 110, ny * 16);
+      const pore = poreNoise > 0.84 ? (poreNoise - 0.84) / 0.16 * poreStrength : 0;
+
+      const t = Math.max(0, Math.min(1, ring * 0.52 + band * 0.28 + fiber * 0.20));
+      // Blend dark -> base -> light with realistic midtone richness.
+      let r, g, b;
+      if (t < 0.5) {
+        const k = t * 2;
+        r = dark[0] + (base[0] - dark[0]) * k;
+        g = dark[1] + (base[1] - dark[1]) * k;
+        b = dark[2] + (base[2] - dark[2]) * k;
+      } else {
+        const k = (t - 0.5) * 2;
+        r = base[0] + (light[0] - base[0]) * k;
+        g = base[1] + (light[1] - base[1]) * k;
+        b = base[2] + (light[2] - base[2]) * k;
+      }
+      // Subtly darken open pores.
+      const pm = 1 - pore * 0.42;
+      const idx = (y * w + x) * 4;
+      data[idx] = Math.max(0, Math.min(255, r * pm));
+      data[idx + 1] = Math.max(0, Math.min(255, g * pm));
+      data[idx + 2] = Math.max(0, Math.min(255, b * pm));
+      data[idx + 3] = 255;
+    }
+  }
+  c.putImageData(img, 0, 0);
+
+  // Hand-drawn micro pores & silky longitudinal streaks for close-up photographic crispness.
+  c.save();
+  for (let i = 0; i < streakCount; i++) {
+    const sx = rng() * w;
+    const sy = rng() * h;
+    const len = 10 + rng() * 58;
+    const darkStreak = rng() > 0.32;
+    c.strokeStyle = darkStreak
+      ? `rgba(${Math.round(dark[0] * 0.5)}, ${Math.round(dark[1] * 0.5)}, ${Math.round(dark[2] * 0.5)}, ${0.08 + rng() * 0.14})`
+      : `rgba(${Math.min(255, Math.round(light[0] * 1.12))}, ${Math.min(255, Math.round(light[1] * 1.08))}, ${Math.min(255, Math.round(light[2] * 0.96))}, ${0.05 + rng() * 0.08})`;
+    c.lineWidth = 0.6 + rng() * 1.1;
+    c.beginPath();
+    c.moveTo(sx, sy);
+    c.lineTo(sx + (rng() - 0.5) * 1.5, sy + len);
+    c.stroke();
+  }
+  c.restore();
+  return cv;
+}
+
+function makeCanvas(w, h) {
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  return cv;
+}
+
+// Pre-rendered steel pinball sprite with baked warm lamp & wood-marquetry environment reflection.
+function buildBallSprite() {
+  const size = 96;
+  const cv = makeCanvas(size, size);
+  const c = cv.getContext('2d');
+  const cx = size / 2, cy = size / 2, r = size * 0.46;
+
+  c.save();
+  c.beginPath();
+  c.arc(cx, cy, r, 0, Math.PI * 2);
+  c.clip();
+
+  // Chrome metallic base reflecting dark ceiling / warm amber horizon / walnut table.
+  const base = c.createRadialGradient(cx - r * 0.25, cy - r * 0.3, r * 0.06, cx, cy, r);
+  base.addColorStop(0, '#fdfaf2');
+  base.addColorStop(0.28, '#d4d0c7');
+  base.addColorStop(0.58, '#6e685f');
+  base.addColorStop(0.84, '#2a221d');
+  base.addColorStop(1, '#14100d');
+  c.fillStyle = base;
+  c.fillRect(0, 0, size, size);
+
+  // Subtle reflected warm wood & brass horizon band across lower hemisphere.
+  const band = c.createLinearGradient(0, cy - r * 0.15, 0, cy + r * 0.85);
+  band.addColorStop(0, 'rgba(242, 217, 142, 0.0)');
+  band.addColorStop(0.32, 'rgba(201, 161, 78, 0.34)');
+  band.addColorStop(0.55, 'rgba(72, 42, 22, 0.52)');
+  band.addColorStop(1, 'rgba(220, 185, 118, 0.25)');
+  c.fillStyle = band;
+  c.fillRect(0, cy - r * 0.2, size, r * 1.3);
+
+  // Secondary sky/backglass soft blue-gold reflection on lower-right rim.
+  const rim = c.createRadialGradient(cx + r * 0.42, cy + r * 0.48, 0, cx + r * 0.35, cy + r * 0.4, r * 0.55);
+  rim.addColorStop(0, 'rgba(255, 232, 175, 0.55)');
+  rim.addColorStop(0.5, 'rgba(200, 155, 88, 0.18)');
+  rim.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  c.fillStyle = rim;
+  c.fillRect(0, 0, size, size);
+
+  // Pinpoint overhead parlor lamp specular glint.
+  const glint = c.createRadialGradient(cx - r * 0.34, cy - r * 0.36, 0, cx - r * 0.34, cy - r * 0.36, r * 0.28);
+  glint.addColorStop(0, 'rgba(255, 255, 252, 0.98)');
+  glint.addColorStop(0.38, 'rgba(255, 245, 215, 0.55)');
+  glint.addColorStop(1, 'rgba(255, 245, 215, 0)');
+  c.fillStyle = glint;
+  c.fillRect(0, 0, size, size);
+
+  c.restore();
+  return cv;
+}
 
 function path(c, points, close) {
   c.beginPath();
@@ -83,9 +444,8 @@ function disc(c, x, y, r, style) {
   c.fill();
 }
 
-// A highlight up and to the left, so flat shapes read as domes and balls.
 function dome(c, x, y, r, light, dark) {
-  const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
+  const g = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.08, x, y, r);
   g.addColorStop(0, light);
   g.addColorStop(1, dark);
   return g;
@@ -99,6 +459,47 @@ function text(c, words, x, y, font, style, maxWidth) {
   c.fillText(words, x, y, maxWidth);
 }
 
+// Tracked Art Deco geometric lettering helper.
+function trackedText(c, words, x, y, font, style, tracking = 2) {
+  c.save();
+  c.font = font;
+  c.fillStyle = style;
+  c.textAlign = 'left';
+  c.textBaseline = 'middle';
+  const chars = [...words];
+  const widths = chars.map(ch => c.measureText(ch).width);
+  const total = widths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, chars.length - 1);
+  let cursor = x - total / 2;
+  chars.forEach((ch, i) => {
+    c.fillText(ch, cursor, y);
+    cursor += widths[i] + tracking;
+  });
+  c.restore();
+}
+
+function brassLinear(c, x1, y1, x2, y2) {
+  const g = c.createLinearGradient(x1, y1, x2, y2);
+  g.addColorStop(0, '#785722');
+  g.addColorStop(0.22, '#d8b460');
+  g.addColorStop(0.38, '#f5e09d');
+  g.addColorStop(0.55, '#a87f35');
+  g.addColorStop(0.82, '#6d4c1c');
+  g.addColorStop(1, '#c8a04d');
+  return g;
+}
+
+// Turned brass slotted screw head.
+function brassScrew(c, x, y, r, angle = 0.55) {
+  disc(c, x + 0.8, y + 1.1, r, 'rgba(0,0,0,0.45)');
+  disc(c, x, y, r, dome(c, x, y, r, '#f7e5aa', '#6a4b19'));
+  c.strokeStyle = 'rgba(42, 26, 8, 0.72)';
+  c.lineWidth = Math.max(0.9, r * 0.28);
+  const dx = Math.cos(angle) * r * 0.68;
+  const dy = Math.sin(angle) * r * 0.68;
+  path(c, [[x - dx, y - dy], [x + dx, y + dy]]);
+  c.stroke();
+}
+
 // Orthographic projection centred on 25° east.
 function projector(cx, cy, r, centreLat) {
   const rad = Math.PI / 180, p0 = centreLat * rad;
@@ -108,14 +509,24 @@ function projector(cx, cy, r, centreLat) {
   };
 }
 
-function globe(c, cx, cy, r, centreLat, ocean, land) {
+function globe(c, cx, cy, r, centreLat, oceanStyle, landStyle, gridStyle, rim = true) {
   const at = projector(cx, cy, r, centreLat);
-  disc(c, cx, cy, r, ocean);
   c.save();
+  disc(c, cx, cy, r, oceanStyle);
+  c.beginPath();
+  c.arc(cx, cy, r, 0, Math.PI * 2);
   c.clip();
-  for (const coast of coasts) fillPath(c, coast.map(at), land);
-  c.strokeStyle = '#0003';
-  c.lineWidth = 1;
+
+  // Subtle shading across the globe curvature.
+  const sphere = c.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r);
+  sphere.addColorStop(0, 'rgba(255, 240, 200, 0.22)');
+  sphere.addColorStop(0.65, 'rgba(0, 0, 0, 0)');
+  sphere.addColorStop(1, 'rgba(10, 5, 2, 0.42)');
+
+  for (const coast of coasts) fillPath(c, coast.map(at), landStyle);
+
+  c.strokeStyle = gridStyle;
+  c.lineWidth = 0.9;
   for (let lon = -35; lon <= 85; lon += 20) {
     path(c, Array.from({ length: 33 }, (_, i) => at([lon, -80 + i * 5])));
     c.stroke();
@@ -124,230 +535,861 @@ function globe(c, cx, cy, r, centreLat, ocean, land) {
     path(c, Array.from({ length: 25 }, (_, i) => at([-35 + i * 5, lat])));
     c.stroke();
   }
+  c.fillStyle = sphere;
+  c.fillRect(cx - r, cy - r, r * 2, r * 2);
   c.restore();
+
+  if (rim) {
+    c.strokeStyle = brassLinear(c, cx - r, cy - r, cx + r, cy + r);
+    c.lineWidth = 3.2;
+    c.beginPath();
+    c.arc(cx, cy, r + 1.5, 0, Math.PI * 2);
+    c.stroke();
+    c.strokeStyle = 'rgba(24, 12, 4, 0.7)';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.arc(cx, cy, r + 4, 0, Math.PI * 2);
+    c.stroke();
+  }
 }
 
+// Detailed 1930s Art Deco duralumin Zeppelin L 59 illustration.
 function airship(c, x, y, length) {
   c.save();
   c.translate(x, y);
-  c.rotate(-.07);
+  c.rotate(-0.075);
   c.scale(length / 180, length / 180);
-  fillPath(c, [[-58, -8], [-92, -34], [-74, -2], [-74, 2], [-92, 34], [-58, 8]], '#c4211a');
-  for (const [gx, w] of [[-34, 20], [18, 30]]) {
-    fillPath(c, [[gx, 23], [gx + w, 23], [gx + w - 4, 33], [gx + 4, 33]], '#8a1a12');
-    disc(c, gx - 2, 29, 2, cream);
-    c.fillStyle = '#d8dde0';
-    c.fillRect(gx - 3, 20, 1.5, 18);
+
+  // Soft cast glow/shadow behind hull against globe.
+  c.save();
+  c.translate(2, 5);
+  c.fillStyle = 'rgba(0, 0, 0, 0.42)';
+  c.beginPath();
+  c.ellipse(0, 0, 91, 22.5, 0, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+
+  // Rear stabilizer fins (top, bottom, side).
+  const finGrad = c.createLinearGradient(-92, -34, -58, 34);
+  finGrad.addColorStop(0, '#c89e4b');
+  finGrad.addColorStop(0.5, '#8c1d15');
+  finGrad.addColorStop(1, '#3d0905');
+  fillPath(c, [[-56, -8], [-92, -34], [-74, -2], [-74, 2], [-92, 34], [-56, 8]], finGrad);
+  c.strokeStyle = 'rgba(242, 217, 142, 0.55)';
+  c.lineWidth = 0.9;
+  path(c, [[-58, -8], [-91, -33], [-74, -2]], false);
+  c.stroke();
+  path(c, [[-58, 8], [-91, 33], [-74, 2]], false);
+  c.stroke();
+
+  // Aft & forward underslung gondolas with struts and spinning propellers.
+  for (const [gx, w] of [[-34, 22], [18, 32]]) {
+    c.strokeStyle = '#c8b68e';
+    c.lineWidth = 1.2;
+    path(c, [[gx + 3, 19], [gx + 1, 25], [gx + w - 2, 25], [gx + w - 4, 19]], false);
+    c.stroke();
+
+    const gg = c.createLinearGradient(gx, 22, gx, 34);
+    gg.addColorStop(0, '#5e1610');
+    gg.addColorStop(0.5, '#9d2c20');
+    gg.addColorStop(1, '#2d0704');
+    fillPath(c, [[gx, 23], [gx + w, 23], [gx + w - 4, 33], [gx + 4, 33]], gg);
+    c.strokeStyle = 'rgba(242, 217, 142, 0.55)';
+    c.lineWidth = 0.7;
+    c.stroke();
+
+    // Warm lit cabin portholes in gondola.
+    for (let px = gx + 6; px < gx + w - 5; px += 5) {
+      disc(c, px, 27.5, 1.1, '#ffe699');
+    }
+    // Propeller disc hint.
+    c.fillStyle = 'rgba(235, 226, 204, 0.5)';
+    c.fillRect(gx - 3, 20, 1.4, 17);
+    disc(c, gx - 2.3, 28.5, 1.9, '#efd592');
   }
-  const g = c.createLinearGradient(0, -22, 0, 22);
-  g.addColorStop(0, '#ff7a5c');
-  g.addColorStop(.35, red);
-  g.addColorStop(1, '#5a0f08');
-  c.fillStyle = g;
+
+  // Main rigid hull: metallic duralumin & subtle crimson-gold livery.
+  c.save();
   c.beginPath();
   c.ellipse(0, 0, 90, 22, 0, 0, Math.PI * 2);
-  c.fill();
-  for (let i = -4; i <= 4; i++) disc(c, i * 11, 7, 1.6, yellow);
-  text(c, 'L 59', 8, -5, `13px ${figures}`, cream);
+  c.clip();
+
+  const hull = c.createLinearGradient(0, -22, 0, 22);
+  hull.addColorStop(0, '#f4ebd4');
+  hull.addColorStop(0.18, '#d4c39c');
+  hull.addColorStop(0.42, '#9e8e6e');
+  hull.addColorStop(0.68, '#665840');
+  hull.addColorStop(0.88, '#3d3324');
+  hull.addColorStop(1, '#7a6849');
+  c.fillStyle = hull;
+  c.fillRect(-92, -24, 184, 48);
+
+  // Longitudinal girder ribs across the hull.
+  c.strokeStyle = 'rgba(42, 30, 16, 0.34)';
+  c.lineWidth = 0.7;
+  for (let ry = -16; ry <= 16; ry += 5.3) {
+    c.beginPath();
+    c.moveTo(-90, ry * 0.45);
+    c.quadraticCurveTo(0, ry * 1.15, 90, ry * 0.45);
+    c.stroke();
+  }
+  // Transverse structural frame rings.
+  for (let rx = -72; rx <= 72; rx += 16) {
+    c.beginPath();
+    c.ellipse(rx, 0, 3.2, 22, 0, 0, Math.PI * 2);
+    c.stroke();
+  }
+
+  // Oxblood & gold Art Deco livery stripe along the nose and mid-hull.
+  c.fillStyle = 'rgba(141, 29, 21, 0.85)';
+  c.fillRect(-90, 3.5, 180, 5.2);
+  c.fillStyle = 'rgba(236, 208, 132, 0.85)';
+  c.fillRect(-90, 2.2, 180, 1.3);
+  c.fillRect(-90, 8.7, 180, 1.1);
+
+  // Illuminated nose specular highlight.
+  const sheen = c.createRadialGradient(48, -10, 2, 42, -6, 48);
+  sheen.addColorStop(0, 'rgba(255, 250, 232, 0.65)');
+  sheen.addColorStop(1, 'rgba(255, 250, 232, 0)');
+  c.fillStyle = sheen;
+  c.fillRect(-92, -24, 184, 48);
+
+  c.restore();
+
+  // Hull outline & warm top edge.
+  c.strokeStyle = 'rgba(34, 22, 10, 0.65)';
+  c.lineWidth = 1.0;
+  c.beginPath();
+  c.ellipse(0, 0, 90, 22, 0, 0, Math.PI * 2);
+  c.stroke();
+
+  // Hull rivets / tiny brass cabin lights.
+  for (let i = -4; i <= 4; i++) disc(c, i * 11, 6.2, 1.15, '#ffea9f');
+  trackedText(c, 'L 59', 14, -6, `700 11.5px ${DISPLAY_FONT}`, '#3a1b0c', 2.2);
   c.restore();
 }
 
-function lamp(c, x, y, w, h, lit, label, size) {
-  c.fillStyle = lit ? '#fff2a0' : '#b3341c';
-  c.shadowColor = '#ffd34d';
-  c.shadowBlur = lit ? 14 : 0;
-  c.beginPath();
-  c.roundRect(x, y, w, h, 2);
-  c.fill();
-  c.shadowBlur = 0;
-  c.strokeStyle = yellow;
-  c.lineWidth = 1.5;
+// Stepped Egyptian Art Deco double-line frame border.
+function decoDoubleBorder(c, x, y, w, h, cut = 10, outer = PALETTE.brass, inner = 'rgba(242,217,142,0.45)') {
+  const poly = (o) => [
+    [x + o + cut, y + o], [x + w - o - cut, y + o],
+    [x + w - o, y + o + cut], [x + w - o, y + h - o - cut],
+    [x + w - o - cut, y + h - o], [x + o + cut, y + h - o],
+    [x + o, y + h - o - cut], [x + o, y + o + cut],
+  ];
+  c.save();
+  c.strokeStyle = outer;
+  c.lineWidth = 2;
+  path(c, poly(0), true);
   c.stroke();
-  text(c, label, x + w / 2, y + h / 2, `${size}px ${figures}`, '#240802');
+  c.strokeStyle = inner;
+  c.lineWidth = 1;
+  path(c, poly(4), true);
+  c.stroke();
+  c.restore();
+}
+
+// Backlit incised glass lamp panel in a brass mullion frame.
+function lamp(c, x, y, w, h, lit, label, size) {
+  c.save();
+  // Dark recessed brass frame slot.
+  c.fillStyle = '#140b06';
+  c.fillRect(x - 1, y - 1, w + 2, h + 2);
+
+  if (lit) {
+    // Soft additive outer tungsten bloom.
+    const glow = c.createRadialGradient(x + w / 2, y + h / 2, 2, x + w / 2, y + h / 2, Math.max(w, h) * 0.9);
+    glow.addColorStop(0, 'rgba(255, 224, 128, 0.55)');
+    glow.addColorStop(0.5, 'rgba(230, 152, 48, 0.18)');
+    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    c.fillStyle = glow;
+    c.fillRect(x - w * 0.4, y - h * 0.5, w * 1.8, h * 2);
+
+    const g = c.createRadialGradient(x + w / 2, y + h / 2, 1, x + w / 2, y + h / 2, Math.max(w, h) * 0.72);
+    g.addColorStop(0, '#fff7d4');
+    g.addColorStop(0.55, '#f4c052');
+    g.addColorStop(1, '#bd6e18');
+    c.fillStyle = g;
+  } else {
+    const g = c.createLinearGradient(x, y, x, y + h);
+    g.addColorStop(0, '#2e1a10');
+    g.addColorStop(0.5, '#24130b');
+    g.addColorStop(1, '#190d07');
+    c.fillStyle = g;
+  }
+  c.fillRect(x, y, w, h);
+
+  // Brass bezel border.
+  c.strokeStyle = lit ? PALETTE.brassBright : PALETTE.brassDark;
+  c.lineWidth = lit ? 1.4 : 1.1;
+  c.strokeRect(x, y, w, h);
+
+  // Engraved crisp numeral.
+  text(
+    c,
+    label,
+    x + w / 2,
+    y + h / 2 + 0.5,
+    `600 ${size}px ${DISPLAY_FONT}`,
+    lit ? '#291105' : 'rgba(208, 168, 104, 0.62)',
+    w - 4
+  );
+  c.restore();
+}
+
+// Bake static reverse-painted 1930s Art Deco backglass background once.
+function buildBackglassCache() {
+  const cv = makeCanvas(800, 940);
+  const c = cv.getContext('2d');
+  c.setTransform(2, 0, 0, 2, 0, 0);
+
+  // Obsidian-ebony reverse-painted glass base with warm dark center vignette.
+  const bg = c.createRadialGradient(200, 240, 20, 200, 240, 320);
+  bg.addColorStop(0, '#251710');
+  bg.addColorStop(0.55, '#120a07');
+  bg.addColorStop(1, '#080504');
+  c.fillStyle = bg;
+  c.fillRect(0, 0, 400, 470);
+
+  // Subtle dark walnut veneer backing around outer margin.
+  c.save();
+  c.globalAlpha = 0.28;
+  c.drawImage(woodDarkCanvas, 0, 0, 400, 470);
+  c.restore();
+
+  // Radiating Egyptian Art Deco gold-leaf sunburst behind the central globe.
+  c.save();
+  for (let i = 0; i < 36; i++) {
+    const a1 = i * Math.PI / 18;
+    const a2 = a1 + Math.PI / 36;
+    c.beginPath();
+    c.moveTo(200, 252);
+    c.lineTo(200 + 260 * Math.cos(a1), 252 + 260 * Math.sin(a1));
+    c.lineTo(200 + 260 * Math.cos(a2), 252 + 260 * Math.sin(a2));
+    c.closePath();
+    const rg = c.createRadialGradient(200, 252, 80, 200, 252, 230);
+    rg.addColorStop(0, i % 2 ? 'rgba(201, 161, 78, 0.24)' : 'rgba(141, 29, 21, 0.14)');
+    rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    c.fillStyle = rg;
+    c.fill();
+  }
+  c.restore();
+
+  // Stepped outer Art Deco gold frame around the whole backglass.
+  decoDoubleBorder(c, 5, 5, 390, 460, 12, PALETTE.brass, 'rgba(242,217,142,0.32)');
+
+  // Scorebank recessed dark brass surround.
+  c.fillStyle = 'rgba(10, 6, 4, 0.72)';
+  c.fillRect(6, 7, 388, 90);
+  decoDoubleBorder(c, 6, 7, 388, 90, 4, 'rgba(201,161,78,0.65)', 'rgba(242,217,142,0.2)');
+
+  // Central medallion stepped brass rings.
+  disc(c, 200, 252, 122, 'rgba(12, 7, 4, 0.85)');
+  c.strokeStyle = brassLinear(c, 80, 130, 320, 370);
+  c.lineWidth = 4;
+  c.beginPath();
+  c.arc(200, 252, 120, 0, Math.PI * 2);
+  c.stroke();
+  c.strokeStyle = 'rgba(242, 217, 142, 0.35)';
+  c.lineWidth = 1;
+  c.beginPath();
+  c.arc(200, 252, 125, 0, Math.PI * 2);
+  c.stroke();
+
+  // Embossed slate-ocean & antique gold globe.
+  const oceanGrad = c.createRadialGradient(168, 216, 12, 200, 252, 114);
+  oceanGrad.addColorStop(0, '#36586e');
+  oceanGrad.addColorStop(0.55, '#1d3240');
+  oceanGrad.addColorStop(1, '#0e1921');
+  const landGrad = c.createLinearGradient(100, 160, 300, 340);
+  landGrad.addColorStop(0, '#f0d58a');
+  landGrad.addColorStop(0.5, '#c89c48');
+  landGrad.addColorStop(1, '#856022');
+  globe(c, 200, 252, 112, 10, oceanGrad, landGrad, 'rgba(240, 213, 138, 0.22)', true);
+
+  // Airship illustration nudged slightly right & smaller so its tail fin clears BALLS.
+  airship(c, 210, 248, 298);
+
+  // Title banner: clean 1930s geometric Jost gold-leaf with stepped speed lines.
+  c.save();
+  const titleY = 122;
+  c.fillStyle = 'rgba(14, 8, 5, 0.86)';
+  fillPath(c, [[66, titleY - 22], [334, titleY - 22], [344, titleY - 12], [344, titleY + 12], [334, titleY + 22], [66, titleY + 22], [56, titleY + 12], [56, titleY - 12]], 'rgba(14, 8, 5, 0.84)');
+  decoDoubleBorder(c, 56, titleY - 22, 288, 44, 10, PALETTE.brass, 'rgba(242,217,142,0.35)');
+  // Oxblood offset depth shadow + gold leaf face.
+  trackedText(c, 'AFRICA AIRSHIP', 201.5, titleY + 2, `700 28px ${DISPLAY_FONT}`, '#5c120b', 3.4);
+  const goldText = c.createLinearGradient(0, titleY - 14, 0, titleY + 14);
+  goldText.addColorStop(0, '#fff2c2');
+  goldText.addColorStop(0.5, '#e0b75a');
+  goldText.addColorStop(1, '#9c6e26');
+  trackedText(c, 'AFRICA AIRSHIP', 200, titleY + 0.5, `700 28px ${DISPLAY_FONT}`, goldText, 3.4);
+  c.restore();
+
+  // Left balls recessed brass strip & right KM header.
+  trackedText(c, 'BALLS', 32, 294, `600 10px ${DISPLAY_FONT}`, PALETTE.brassBright, 1.4);
+  trackedText(c, 'KM', 366, 326, `600 10px ${DISPLAY_FONT}`, PALETTE.brassBright, 1.6);
+
+  // Route plaque horizontal divider rule.
+  c.strokeStyle = 'rgba(201, 161, 78, 0.45)';
+  c.lineWidth = 1;
+  path(c, [[12, 378], [388, 378]]);
+  c.stroke();
+
+  // Bottom manufacturer signature plaque.
+  decoDoubleBorder(c, 128, 448, 144, 16, 4, 'rgba(201,161,78,0.55)', 'rgba(242,217,142,0.2)');
+  trackedText(c, 'EAST DELTA', 200, 456.5, `600 8.5px ${DISPLAY_FONT}`, PALETTE.ivory, 2.2);
+
+  return cv;
+}
+
+function drawGlassOverlay(c, w, h) {
+  c.save();
+  // Diagonal glass reflection sweep.
+  const sheen = c.createLinearGradient(0, 0, w, h * 0.7);
+  sheen.addColorStop(0, 'rgba(255, 248, 228, 0.085)');
+  sheen.addColorStop(0.24, 'rgba(255, 248, 228, 0.03)');
+  sheen.addColorStop(0.32, 'rgba(255, 248, 228, 0)');
+  sheen.addColorStop(0.68, 'rgba(255, 248, 228, 0)');
+  sheen.addColorStop(0.76, 'rgba(255, 248, 228, 0.035)');
+  sheen.addColorStop(1, 'rgba(255, 248, 228, 0)');
+  c.fillStyle = sheen;
+  c.fillRect(0, 0, w, h);
+
+  // Subtle recessed inner cabinet edge vignette.
+  const vig = c.createRadialGradient(w * 0.5, h * 0.48, Math.min(w, h) * 0.34, w * 0.5, h * 0.5, Math.max(w, h) * 0.68);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.34)');
+  c.fillStyle = vig;
+  c.fillRect(0, 0, w, h);
+  c.restore();
 }
 
 function drawBackglass() {
   const c = back;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.drawImage(backCache, 0, 0);
   c.setTransform(2, 0, 0, 2, 0, 0);
-  c.fillStyle = '#0a0908';
-  c.fillRect(0, 0, 400, 470);
 
-  // One row of lamps per digit of the score.
+  // One row of backlit score windows per digit.
   [100000, 10000, 1000, 100, 10].forEach((unit, row) => {
     const digit = Math.floor(game.score / unit) % 10;
     for (let d = 1; d <= 9; d++) {
-      lamp(c, 8 + (d - 1) * 43, 8 + row * 17, 40, 14, d === digit, (d * unit).toLocaleString('en-GB'), 10);
+      lamp(c, 10 + (d - 1) * 42.6, 10 + row * 17, 38.5, 13.5, d === digit, (d * unit).toLocaleString('en-GB'), 9.2);
     }
   });
-  lamp(c, 14, 104, 28, 36, game.score === 0, '0', 24);
+  lamp(c, 16, 105, 28, 36, game.score === 0, '0', 22);
 
-  globe(c, 200, 252, 112, 10, yellow, '#100c08');
-  airship(c, 200, 250, 330);
-
-  c.save();
-  c.translate(262, 126);
-  c.rotate(-.08);
-  c.font = `50px ${script}`;
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  c.lineWidth = 5;
-  c.strokeStyle = yellow;
-  c.strokeText('Africa Airship', 0, 0, 240);
-  text(c, 'Africa Airship', 0, 0, `50px ${script}`, red, 240);
-  c.restore();
-
-  text(c, 'BALLS', 32, 296, `13px ${figures}`, cream);
+  // Recessed circular brass sockets holding chrome steel balls.
   for (let i = 0; i < 3; i++) {
-    disc(c, 32, 316 + i * 24, 9, i < game.balls ? dome(c, 32, 316 + i * 24, 9, '#fff6d0', '#e09a10') : '#3b2410');
+    const bx = 32, by = 315 + i * 24;
+    disc(c, bx, by, 10.5, '#120a05');
+    c.strokeStyle = PALETTE.brassDark;
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.arc(bx, by, 10.5, 0, Math.PI * 2);
+    c.stroke();
+    if (i < game.balls) {
+      c.drawImage(ballSprite, bx - 9.2, by - 9.2, 18.4, 18.4);
+    } else {
+      disc(c, bx, by, 7, '#090503');
+    }
   }
-  text(c, 'KM', 366, 326, `13px ${figures}`, cream);
-  lamp(c, 340, 338, 52, 30, game.leg > 0, Table.legs[game.leg].km, 17);
 
+  // Distance odometer readout.
+  lamp(c, 340, 338, 50, 28, game.leg > 0, Table.legs[game.leg].km, 16);
+
+  // Route leg windows.
   Table.legs.forEach((leg, i) => {
-    const x = 8 + i * 78;
-    lamp(c, x, 388, 72, 38, i <= game.leg, i + 1, 24);
-    text(c, leg.name.toUpperCase(), x + 36, 438, `11px ${figures}`, i <= game.leg ? yellow : cream);
+    const x = 10 + i * 77;
+    lamp(c, x, 386, 71, 36, i <= game.leg, i + 1, 22);
+    trackedText(
+      c,
+      leg.name.toUpperCase(),
+      x + 35.5,
+      434,
+      `600 9.5px ${DISPLAY_FONT}`,
+      i <= game.leg ? PALETTE.amberBright : 'rgba(239, 226, 193, 0.56)',
+      0.8
+    );
   });
-  text(c, 'EAST DELTA', 200, 458, `13px ${figures}`, cream);
+
+  drawGlassOverlay(c, 400, 470);
 
   const label = `Score ${game.score}, ${game.balls} balls left, ${Table.legs[game.leg].name}`;
   if (glass.getAttribute('aria-label') !== label) glass.setAttribute('aria-label', label);
 }
 
-// Chrome rail: its shadow on the board, then the steel and a highlight.
-function rail(s, width) {
-  for (const [dx, dy, w, style] of [[3, 4, width, '#0006'], [0, 0, width, '#737a80'], [-1, -1, width * .35, '#f4f7f8']]) {
-    ctx.lineWidth = w;
-    ctx.strokeStyle = style;
-    path(ctx, [[s.ax + dx, s.ay + dy], [s.bx + dx, s.by + dy]]);
-    ctx.stroke();
+// Bake calm, classic pinstriped playfield over real photographic dark walnut & honey maple veneer.
+function buildBoardCache() {
+  const cv = makeCanvas(800, 1600);
+  const c = cv.getContext('2d');
+  c.setTransform(2, 0, 0, 2, 0, 0);
+
+  // Outer cabinet surround/spandrels in horizontal-grain dark walnut (separate wood from the playfield bed).
+  c.drawImage(woodDarkHorizCanvas, 0, 80, 720, 900, 0, 0, 400, 800);
+  c.fillStyle = 'rgba(12, 6, 3, 0.48)';
+  c.fillRect(0, 0, 400, 800);
+
+  const clipPlayfield = () => {
+    c.beginPath();
+    c.arc(200, 200, 190, Math.PI, 0);
+    c.lineTo(390, 800);
+    c.lineTo(10, 800);
+    c.closePath();
+  };
+
+  c.save();
+  clipPlayfield();
+  c.clip();
+
+  // Single-tone dark walnut radial veneer: grain in every wedge points straight into (185, 315),
+  // matching the hairline gold rays without alternating bright/dark zebra stripes.
+  const gx = 185, gy = 315;
+  const rays = 24;
+  for (let i = 0; i < rays; i++) {
+    const a0 = i * (Math.PI * 2 / rays);
+    const a1 = (i + 1) * (Math.PI * 2 / rays);
+    const mid = (a0 + a1) / 2;
+
+    c.save();
+    c.beginPath();
+    c.moveTo(gx, gy);
+    c.lineTo(gx + 650 * Math.cos(a0), gy + 650 * Math.sin(a0));
+    c.lineTo(gx + 650 * Math.cos(a1), gy + 650 * Math.sin(a1));
+    c.closePath();
+    c.clip();
+
+    c.translate(gx, gy);
+    c.rotate(mid - Math.PI / 2);
+    if (i % 2) c.scale(-1, 1); // Mirror alternate wedges like real book-matched walnut.
+    const sx = 60 + ((i * 53) % 320);
+    const sy = 40 + ((i * 71) % 220);
+    c.drawImage(woodDarkCanvas, sx, sy, 300, 680, -150, 0, 300, 640);
+    // Calm uniform satin-espresso glaze so the radial grain whispers behind the ball and bumpers.
+    c.fillStyle = 'rgba(20, 11, 6, 0.42)';
+    c.fillRect(-160, 0, 320, 650);
+    c.restore();
   }
-}
 
-function drawBoard() {
-  ctx.fillStyle = woodDark;
-  ctx.fillRect(0, 0, 400, 800);
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(200, 200, 190, Math.PI, 0);
-  ctx.lineTo(390, 800);
-  ctx.lineTo(10, 800);
-  ctx.closePath();
-  const steel = ctx.createLinearGradient(0, 0, 400, 800);
-  steel.addColorStop(0, '#77736a');
-  steel.addColorStop(.5, '#5b574e');
-  steel.addColorStop(1, '#423f39');
-  ctx.fillStyle = steel;
-  ctx.fill();
-  ctx.clip();
+  const bedTone = c.createLinearGradient(0, 0, 400, 800);
+  bedTone.addColorStop(0, 'rgba(34, 20, 12, 0.14)');
+  bedTone.addColorStop(0.5, 'rgba(20, 11, 6, 0.18)');
+  bedTone.addColorStop(1, 'rgba(12, 6, 3, 0.34)');
+  c.fillStyle = bedTone;
+  c.fillRect(0, 0, 400, 800);
 
-  ctx.strokeStyle = '#c9a44a33';
-  ctx.lineWidth = 3;
-  for (let i = 0; i < 24; i++) {
-    const a = i * Math.PI / 12;
-    path(ctx, [[185, 315], [185 + 600 * Math.cos(a), 315 + 600 * Math.sin(a)]]);
-    ctx.stroke();
+  // Subtle hairline gold rays radiating quietly from the centre globe.
+  c.save();
+  c.strokeStyle = 'rgba(218, 178, 92, 0.17)';
+  c.lineWidth = 1.2;
+  for (let i = 0; i < rays; i++) {
+    const a = i * (Math.PI * 2 / rays);
+    path(c, [[gx, gy], [gx + 600 * Math.cos(a), gy + 600 * Math.sin(a)]]);
+    c.stroke();
   }
-  ctx.globalAlpha = .6;
-  globe(ctx, 185, 315, 108, 10, '#d6b23c', '#33302a');
-  ctx.globalAlpha = 1;
+  c.restore();
 
-  // The pinned arch behind the rail.
-  ctx.lineWidth = 20;
-  ctx.strokeStyle = cream;
-  ctx.beginPath();
-  ctx.arc(200, 200, 173, Math.PI, 0);
-  ctx.stroke();
+  // Subtle recessed shooter lane channel made from an offset separate strip of walnut.
+  c.save();
+  c.beginPath();
+  c.rect(360, 210, 30, 590);
+  c.clip();
+  c.drawImage(woodDarkCanvas, 320, 0, 120, 900, 360, 210, 30, 590);
+  c.fillStyle = 'rgba(12, 6, 3, 0.42)';
+  c.fillRect(360, 210, 30, 590);
+  c.restore();
+
+  // Original calm double-line pinstripes down both sides (oxblood red + antique gold).
+  c.lineWidth = 3.5;
+  for (const [x, style] of [[16, PALETTE.oxbloodBright], [21.5, PALETTE.brassBright], [355, PALETTE.oxbloodBright], [349.5, PALETTE.brassBright]]) {
+    c.strokeStyle = style;
+    path(c, [[x, 210], [x, 800]]);
+    c.stroke();
+  }
+
+  // Original globe at (185, 315) set quietly into the wood with soft brass rim.
+  const gOcean = c.createRadialGradient(gx - 28, gy - 32, 10, gx, gy, 108);
+  gOcean.addColorStop(0, '#dfc06d');
+  gOcean.addColorStop(0.65, '#b88e3e');
+  gOcean.addColorStop(1, '#785720');
+  c.save();
+  c.globalAlpha = 0.72;
+  globe(c, gx, gy, 108, 10, gOcean, '#26150b', 'rgba(38, 21, 11, 0.28)', true);
+  c.restore();
+
+  // Segmented light honey maple arch: 7 curved pieces with grain running tangent to the arc.
+  c.save();
+  c.strokeStyle = 'rgba(0, 0, 0, 0.42)';
+  c.lineWidth = 23;
+  c.beginPath();
+  c.arc(200, 200, 173, Math.PI, 0);
+  c.stroke();
+
+  const segments = 7;
+  for (let s = 0; s < segments; s++) {
+    const a0 = Math.PI + (Math.PI * s) / segments;
+    const a1 = Math.PI + (Math.PI * (s + 1)) / segments;
+    const mid = (a0 + a1) / 2;
+    c.save();
+    c.beginPath();
+    c.arc(200, 200, 183, a0, a1, false);
+    c.arc(200, 200, 163, a1, a0, true);
+    c.closePath();
+    c.clip();
+
+    // Rotate light maple grain tangent to the arch segment at ~2:1 retina scale so grain lines read cleanly.
+    c.translate(200 + 173 * Math.cos(mid), 200 + 173 * Math.sin(mid));
+    c.rotate(mid);
+    const sx = 60 + ((s * 97) % 360);
+    const sy = 60 + ((s * 131) % 360);
+    c.drawImage(woodLightCanvas, sx, sy, 96, 220, -24, -65, 48, 130);
+    // Very subtle tonal shift per joined wood segment.
+    c.fillStyle = s % 2 ? 'rgba(65, 42, 18, 0.08)' : 'rgba(255, 240, 210, 0.06)';
+    c.fillRect(-28, -70, 56, 140);
+    c.restore();
+
+    // Delicate hairline miter seam between joined arch segments.
+    if (s > 0) {
+      c.strokeStyle = 'rgba(68, 44, 20, 0.48)';
+      c.lineWidth = 0.9;
+      path(c, [
+        [200 + 163 * Math.cos(a0), 200 + 163 * Math.sin(a0)],
+        [200 + 183 * Math.cos(a0), 200 + 183 * Math.sin(a0)],
+      ]);
+      c.stroke();
+    }
+  }
+
+  // Clean hairline brass edges on the maple arch.
+  c.strokeStyle = 'rgba(130, 94, 38, 0.65)';
+  c.lineWidth = 1;
+  c.beginPath();
+  c.arc(200, 200, 183, Math.PI, 0);
+  c.stroke();
+  c.beginPath();
+  c.arc(200, 200, 163, Math.PI, 0);
+  c.stroke();
+
+  // Small, crisp pins evenly spaced along the maple arch.
   for (let i = 1; i < 40; i++) {
     const a = Math.PI * (1 + i / 40);
-    disc(ctx, 200 + 173 * Math.cos(a), 200 + 173 * Math.sin(a), 2.4, '#4a453b');
+    disc(c, 200 + 173 * Math.cos(a), 200 + 173 * Math.sin(a), 1.9, '#4a351e');
   }
+  c.restore();
+
+  // Clean arched AFRICA AIRSHIP lettering in Jost.
   [...'AFRICA AIRSHIP'].forEach((letter, i, all) => {
-    const a = Math.PI * (1.24 + .52 * i / (all.length - 1));
+    const a = Math.PI * (1.24 + 0.52 * i / (all.length - 1));
+    c.save();
+    c.translate(200 + 143 * Math.cos(a), 200 + 143 * Math.sin(a));
+    c.rotate(a + Math.PI / 2);
+    text(c, letter, 0, 1.2, `700 22px ${DISPLAY_FONT}`, 'rgba(14, 7, 3, 0.72)');
+    text(c, letter, 0, 0, `700 22px ${DISPLAY_FONT}`, '#ecd084');
+    c.restore();
+  });
+
+  // Clean single light-maple collar ring under the centre bumper.
+  const centre = Table.bumpers[1];
+  disc(c, centre.x, centre.y, centre.r + 6.5, '#e8d7b2');
+
+  // Quiet bottom EAST DELTA plaque.
+  trackedText(c, 'EAST DELTA', 185, 779, `600 13px ${DISPLAY_FONT}`, '#e8d7b2', 2.4);
+
+  // Very subtle inner cabinet edge shadow for physical depth.
+  c.strokeStyle = 'rgba(0, 0, 0, 0.52)';
+  c.lineWidth = 10;
+  clipPlayfield();
+  c.stroke();
+
+  c.restore();
+
+  // Fine brass inner recess lip.
+  c.strokeStyle = 'rgba(201, 161, 78, 0.45)';
+  c.lineWidth = 1.5;
+  clipPlayfield();
+  c.stroke();
+
+  return cv;
+}
+
+// Brushed & tarnished brass guide rail.
+function rail(s, width) {
+  // Cast offset shadow on the varnished wood.
+  ctx.lineWidth = width + 2;
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.48)';
+  path(ctx, [[s.ax + 3.5, s.ay + 4.5], [s.bx + 3.5, s.by + 4.5]]);
+  ctx.stroke();
+
+  // Antique bronze body.
+  ctx.lineWidth = width;
+  ctx.strokeStyle = '#6f501d';
+  path(ctx, [[s.ax, s.ay], [s.bx, s.by]]);
+  ctx.stroke();
+
+  // Warm mid-brass strip.
+  ctx.lineWidth = width * 0.72;
+  ctx.strokeStyle = '#c8a04c';
+  path(ctx, [[s.ax - 0.4, s.ay - 0.4], [s.bx - 0.4, s.by - 0.4]]);
+  ctx.stroke();
+
+  // Directional specular highlight line.
+  ctx.lineWidth = Math.max(0.8, width * 0.30);
+  ctx.strokeStyle = '#f8e5aa';
+  path(ctx, [[s.ax - 1.0, s.ay - 1.0], [s.bx - 1.0, s.by - 1.0]]);
+  ctx.stroke();
+}
+
+// Crisp, solid single-dome mushroom bumper (zero overlapping offset rings).
+const caps = {
+  green: ['#96eac0', '#18754a', '#0a3a24', 'rgba(110, 232, 165, 0.40)'],
+  yellow: ['#fff1ae', '#d4961a', '#7c4e06', 'rgba(255, 224, 120, 0.48)'],
+  cobalt: ['#8cb8e6', '#214d80', '#0c233d', 'rgba(115, 175, 240, 0.45)'],
+  red: ['#ff9878', '#b81d14', '#630c07', 'rgba(255, 130, 85, 0.45)'],
+  cream: ['#fffaf0', '#e3cfa4', '#8f7446', 'rgba(255, 244, 210, 0.55)'],
+};
+
+function bumper(b, lit) {
+  const [bright, mid, deep, glowColor] = caps[b.cap];
+  // Single clean cast shadow.
+  disc(ctx, b.x + 3.5, b.y + 5.5, b.r, 'rgba(0, 0, 0, 0.42)');
+
+  // Warm radial light halo only when struck.
+  if (lit) {
     ctx.save();
-    ctx.translate(200 + 143 * Math.cos(a), 200 + 143 * Math.sin(a));
-    ctx.rotate(a + Math.PI / 2);
-    text(ctx, letter, 0, 0, `24px ${figures}`, '#ff4a32');
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(b.x, b.y, b.r * 0.4, b.x, b.y, b.r * 2.3);
+    g.addColorStop(0, 'rgba(255, 240, 185, 0.62)');
+    g.addColorStop(0.5, glowColor);
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r * 2.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Single solid dome centered directly on (b.x, b.y).
+  const capGrad = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.32, b.r * 0.08, b.x, b.y, b.r);
+  capGrad.addColorStop(0, lit ? '#fffdf0' : bright);
+  capGrad.addColorStop(0.58, lit ? bright : mid);
+  capGrad.addColorStop(1, lit ? mid : deep);
+  disc(ctx, b.x, b.y, b.r, capGrad);
+
+  // Crisp tiered points value centered on the bumper cap (colour matches point value).
+  const isLightCap = b.cap === 'yellow' || b.cap === 'cream';
+  const labelColor = isLightCap ? (lit ? '#3a1c06' : '#261205') : '#fff6dc';
+  const fontSize = b.points >= 1000 ? Math.round(b.r * 0.47) : Math.round(b.r * 0.56);
+  text(ctx, String(b.points), b.x, b.y + 0.5, `700 ${fontSize}px ${DISPLAY_FONT}`, labelColor);
+}
+
+function drawRollovers() {
+  Table.rollovers.forEach((r, i) => {
+    const lit = game.rolloversLit?.[i];
+    ctx.save();
+    if (lit) {
+      ctx.globalCompositeOperation = 'lighter';
+      const glow = ctx.createRadialGradient(r.x, r.y, 2, r.x, r.y, 24);
+      glow.addColorStop(0, 'rgba(255, 232, 150, 0.58)');
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    // Recessed Art Deco capsule glass insert.
+    ctx.beginPath();
+    ctx.roundRect(r.x - 8, r.y - 12, 16, 24, 8);
+    if (lit) {
+      const g = ctx.createRadialGradient(r.x, r.y, 1, r.x, r.y, 13);
+      g.addColorStop(0, '#fff7d4');
+      g.addColorStop(0.65, '#f0b844');
+      g.addColorStop(1, '#a86416');
+      ctx.fillStyle = g;
+    } else {
+      ctx.fillStyle = '#24140b';
+    }
+    ctx.fill();
+    ctx.strokeStyle = lit ? PALETTE.brassBright : 'rgba(201, 161, 78, 0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    text(
+      ctx,
+      r.label,
+      r.x,
+      r.y + 0.5,
+      `700 10.5px ${DISPLAY_FONT}`,
+      lit ? '#291105' : 'rgba(222, 186, 118, 0.72)'
+    );
     ctx.restore();
   });
+}
 
-  // Painted side stripes.
-  ctx.lineWidth = 4;
-  for (const [x, style] of [[16, red], [21, yellow], [355, red], [350, yellow]]) {
-    ctx.strokeStyle = style;
-    path(ctx, [[x, 210], [x, 800]]);
+function drawSlings() {
+  const polys = [
+    [[80, 590], [80, 650], [110, 668]],
+    [[290, 590], [290, 650], [260, 668]],
+  ];
+  polys.forEach((points, i) => {
+    const lit = game.slingFlash[i] > 0;
+    ctx.save();
+    ctx.translate(3, 4.5);
+    fillPath(ctx, points, 'rgba(0,0,0,0.42)');
+    ctx.restore();
+
+    // Real light honey maple inlaid sling block with grain running along its angled face.
+    ctx.save();
+    path(ctx, points, true);
+    ctx.clip();
+    const sEdge = Table.slings[i];
+    const angle = Math.atan2(sEdge.by - sEdge.ay, sEdge.bx - sEdge.ax) - Math.PI / 2;
+    const cx = (points[0][0] + points[1][0] + points[2][0]) / 3;
+    const cy = (points[0][1] + points[1][1] + points[2][1]) / 3;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.drawImage(woodLightCanvas, i ? 240 : 60, i ? 160 : 60, 110, 180, -48, -68, 96, 136);
+    ctx.restore();
+    if (lit) {
+      ctx.fillStyle = 'rgba(255, 232, 165, 0.55)';
+      ctx.fillRect(0, 0, 400, 800);
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = PALETTE.brassDark;
+    ctx.lineWidth = 1.4;
+    path(ctx, points, true);
     ctx.stroke();
-  }
-  text(ctx, 'EAST DELTA', 185, 778, `15px ${figures}`, cream);
-  ctx.restore();
-}
 
-// A mushroom bumper: a metal skirt at its true size, with the coloured cap raised above it.
-const caps = { red: ['#ff9a80', '#a80f0a'], yellow: ['#fff09a', '#d29400'], green: ['#9bf0aa', '#0f6b34'] };
-function bumper(b, lit) {
-  disc(ctx, b.x + 6, b.y + 9, b.r, '#0007');
-  disc(ctx, b.x, b.y, b.r, dome(ctx, b.x, b.y, b.r, '#fff', '#666d74'));
-  ctx.shadowColor = '#fff1a8';
-  ctx.shadowBlur = lit ? 30 : 0;
-  const [light, dark] = caps[b.cap];
-  disc(ctx, b.x, b.y - 4, b.r - 1, dome(ctx, b.x, b.y - 4, b.r - 1, lit ? '#fff' : light, lit ? light : dark));
-  ctx.shadowBlur = 0;
-  disc(ctx, b.x, b.y - 4, 3, dome(ctx, b.x, b.y - 4, 3, '#fff', '#555b61'));
-}
-
-function draw() {
-  ctx.setTransform(2, 0, 0, 2, 0, 0);
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  drawBoard();
-
-  for (const w of Table.walls) rail(w, w.r * 2);
-  rail(Table.gate, 2);
-
-  [[[80, 590], [80, 650], [110, 668]], [[290, 590], [290, 650], [260, 668]]].forEach((points, i) => {
-    fillPath(ctx, points, game.slingFlash[i] ? '#fff3c4' : wood);
     const s = Table.slings[i];
-    ctx.lineWidth = 8;
-    ctx.strokeStyle = red;
+    ctx.lineWidth = 7.5;
+    ctx.strokeStyle = lit ? '#ff7c5e' : PALETTE.oxblood;
     path(ctx, [[s.ax, s.ay], [s.bx, s.by]]);
     ctx.stroke();
-    for (const [x, y] of points) disc(ctx, x, y, 5, dome(ctx, x, y, 5, '#fff', '#555b61'));
+
+    for (const [px, py] of points) {
+      disc(ctx, px, py, 3.8, dome(ctx, px, py, 3.8, '#f7e5aa', '#6a4b19'));
+    }
   });
+}
 
-  // The white collar under the centre bumper.
-  const centre = Table.bumpers[1];
-  disc(ctx, centre.x, centre.y, centre.r + 7, cream);
-  Table.bumpers.forEach((b, i) => bumper(b, game.bumperFlash[i] > 0));
-
+function drawTargets() {
   Table.targets.forEach((t, i) => {
-    ctx.lineWidth = t.r * 2;
-    ctx.strokeStyle = game.down[i] ? '#2b2820' : '#fff2d0';
+    const down = game.down[i];
+    // Recessed dark slot channel in the wood.
+    ctx.lineWidth = t.r * 2 + 3;
+    ctx.strokeStyle = '#120804';
     path(ctx, [[t.ax, t.ay], [t.bx, t.by]]);
     ctx.stroke();
-  });
 
+    if (down) {
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(201, 161, 78, 0.25)';
+      path(ctx, [[t.ax, t.ay], [t.bx, t.by]]);
+      ctx.stroke();
+    } else {
+      // Standing ivory/bone drop target with brass edge highlight.
+      ctx.lineWidth = t.r * 2 + 0.5;
+      ctx.strokeStyle = PALETTE.brassDark;
+      path(ctx, [[t.ax + 1, t.ay + 1], [t.bx + 1, t.by + 1]]);
+      ctx.stroke();
+
+      ctx.lineWidth = t.r * 2 - 1;
+      ctx.strokeStyle = PALETTE.parchment;
+      path(ctx, [[t.ax, t.ay], [t.bx, t.by]]);
+      ctx.stroke();
+
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = PALETTE.oxblood;
+      path(ctx, [[t.ax, t.ay + 4], [t.bx, t.by - 4]]);
+      ctx.stroke();
+    }
+  });
+}
+
+function drawFlippers() {
   Table.flippers.forEach((f, i) => {
     const a = game.angle[i];
     const tip = [f.x + Table.FLIPPER_LEN * Math.cos(a), f.y + Table.FLIPPER_LEN * Math.sin(a)];
-    for (const [dx, dy, w, style] of [[3, 5, 0, '#0005'], [0, 0, 0, red], [0, 0, -5, '#f6efdc']]) {
-      ctx.lineWidth = Table.FLIPPER_R * 2 + w;
-      ctx.strokeStyle = style;
-      path(ctx, [[f.x + dx, f.y + dy], [tip[0] + dx, tip[1] + dy]]);
-      ctx.stroke();
-    }
-    disc(ctx, f.x, f.y, 4, dome(ctx, f.x, f.y, 4, '#fff', '#555b61'));
-  });
 
-  ctx.strokeStyle = '#aab0b5';
-  ctx.lineWidth = 2;
+    // Cast shadow.
+    ctx.lineWidth = Table.FLIPPER_R * 2 + 1;
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.48)';
+    path(ctx, [[f.x + 3.5, f.y + 5.5], [tip[0] + 3.5, tip[1] + 5.5]]);
+    ctx.stroke();
+
+    // Thick oxblood rubber sleeve wrapping the flipper.
+    ctx.lineWidth = Table.FLIPPER_R * 2 + 0.6;
+    ctx.strokeStyle = PALETTE.oxblood;
+    path(ctx, [[f.x, f.y], [tip[0], tip[1]]]);
+    ctx.stroke();
+
+    // Top ivory bakelite core inlay.
+    ctx.lineWidth = Table.FLIPPER_R * 2 - 5;
+    ctx.strokeStyle = PALETTE.parchment;
+    path(ctx, [[f.x, f.y], [tip[0], tip[1]]]);
+    ctx.stroke();
+
+    // Subtle highlight line along top edge.
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+    path(ctx, [[f.x - 0.8, f.y - 1.2], [tip[0] - 0.8, tip[1] - 1.2]]);
+    ctx.stroke();
+
+    // Turned brass pivot cap with screw slot.
+    brassScrew(ctx, f.x, f.y, 4.6, a);
+  });
+}
+
+function drawPlunger() {
+  // Brushed brass coiled spring compressing with game.charge.
+  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = '#6f4e1b';
   path(ctx, Array.from({ length: 7 }, (_, i) => [i % 2 ? 383 : 367, 782 + i * (2 + game.charge * 1.5)]));
   ctx.stroke();
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = '#f2d98e';
+  path(ctx, Array.from({ length: 7 }, (_, i) => [i % 2 ? 382.5 : 366.5, 781.5 + i * (2 + game.charge * 1.5)]));
+  ctx.stroke();
+
+  // Central plunger rod & tip.
+  const tipY = 780 + game.charge * 10;
+  ctx.fillStyle = brassLinear(ctx, 372, tipY, 378, tipY);
+  ctx.fillRect(372.5, tipY, 5, 18);
+  ctx.fillStyle = '#efe2c1';
+  ctx.fillRect(369, tipY - 2, 12, 3.2);
+}
+
+function draw() {
+  if (!texturesReady) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(boardCache, 0, 0);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  drawRollovers();
+  for (const w of Table.walls) rail(w, w.r * 2);
+  rail(Table.gate, 2.2);
+
+  drawSlings();
+  Table.bumpers.forEach((b, i) => bumper(b, game.bumperFlash[i] > 0));
+  drawTargets();
+  drawFlippers();
+  drawPlunger();
 
   if (game.ball) {
     const { x, y } = game.ball, r = Table.BALL_R;
-    disc(ctx, x + 4, y + 6, r, '#0006');
-    disc(ctx, x, y, r, dome(ctx, x, y, r, '#fff', '#3d444c'));
+    // Offset soft cast shadow + tight contact AO.
+    disc(ctx, x + 4.2, y + 6.5, r * 0.98, 'rgba(0, 0, 0, 0.42)');
+    disc(ctx, x + 1, y + 1.8, r * 0.9, 'rgba(0, 0, 0, 0.28)');
+    ctx.drawImage(ballSprite, x - r * 1.08, y - r * 1.08, r * 2.16, r * 2.16);
   }
+
+  // Cabinet top glass reflection & inner vignette.
+  drawGlassOverlay(ctx, 400, 800);
 
   drawBackglass();
   const next = Table.legs[game.leg + 1];
@@ -356,70 +1398,229 @@ function draw() {
   if (element.textContent !== status) element.textContent = status;
 }
 
-// Sounds are synthesised, so there are no audio files to license or load.
-let audio, out, noise, heard, muted = false;
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`Failed to load ${src}`));
+    img.src = src;
+  });
+}
+
+async function initGraphics() {
+  const [darkImg, darkHorizImg, lightImg] = await Promise.all([
+    loadImage('textures/dark-walnut.jpg'),
+    loadImage('textures/dark-walnut-h.jpg'),
+    loadImage('textures/light-maple.jpg'),
+  ]);
+  woodDarkCanvas = darkImg;
+  woodDarkHorizCanvas = darkHorizImg;
+  woodLightCanvas = lightImg;
+  woodCabinetCanvas = darkImg;
+
+  ballSprite = buildBallSprite();
+  boardCache = buildBoardCache();
+  backCache = buildBackglassCache();
+  texturesReady = true;
+}
+
+// Near-realistic 1930s electromechanical pinball audio:
+// walnut cabinet convolution reverb, solenoids, brass chimes, spring plunger, and ball roll.
+let audio, out, dry, wet, noise, rollGain, rollFilter, heard, muted = false;
+
+function buildCabinetImpulse(context, duration = 0.28, decay = 3.2) {
+  const length = Math.floor(context.sampleRate * duration);
+  const impulse = context.createBuffer(2, length, context.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    let lp = 0;
+    for (let i = 0; i < length; i++) {
+      const t = i / length;
+      const env = Math.pow(1 - t, decay);
+      // Warm early reflections characteristic of a hollow varnished wood cabinet.
+      const white = Math.random() * 2 - 1;
+      lp = lp * 0.72 + white * 0.28;
+      data[i] = lp * env;
+    }
+  }
+  return impulse;
+}
 
 function openAudio(context) {
   audio = context;
   out = audio.createDynamicsCompressor();
+  out.threshold.value = -10;
+  out.ratio.value = 6;
   out.connect(audio.destination);
-  noise = audio.createBuffer(1, audio.sampleRate / 2, audio.sampleRate);
+
+  // Subtle walnut cabinet warmth filter before the compressor.
+  const warmth = audio.createBiquadFilter();
+  warmth.type = 'lowshelf';
+  warmth.frequency.value = 180;
+  warmth.gain.value = 2.5;
+  warmth.connect(out);
+
+  dry = audio.createGain();
+  dry.gain.value = 0.88;
+  dry.connect(warmth);
+
+  const convolver = audio.createConvolver();
+  convolver.buffer = buildCabinetImpulse(context);
+  wet = audio.createGain();
+  wet.gain.value = 0.22;
+  convolver.connect(wet);
+  wet.connect(warmth);
+
+  // Route every sound through both dry & wooden cabinet reverb.
+  audio._bus = audio.createGain();
+  audio._bus.connect(dry);
+  audio._bus.connect(convolver);
+
+  noise = audio.createBuffer(1, context.sampleRate, context.sampleRate);
   const samples = noise.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+
+  // Continuous steel-ball-on-varnished-wood rolling texture, scaled by ball speed.
+  const rollSrc = audio.createBufferSource();
+  rollSrc.buffer = noise;
+  rollSrc.loop = true;
+  rollFilter = audio.createBiquadFilter();
+  rollFilter.type = 'bandpass';
+  rollFilter.frequency.value = 260;
+  rollFilter.Q.value = 2.2;
+  rollGain = audio.createGain();
+  rollGain.gain.value = 0;
+  rollSrc.connect(rollFilter);
+  rollFilter.connect(rollGain);
+  rollGain.connect(dry);
+  rollSrc.start();
 }
 
-// Plays a source that starts at full level and dies away.
-function strike(source, through, when, length, level) {
-  const gain = audio.createGain(), at = audio.currentTime + when;
-  gain.gain.setValueAtTime(level, at);
-  gain.gain.exponentialRampToValueAtTime(.001, at + length);
-  (through ? source.connect(through) : source).connect(gain).connect(out);
+const jitter = (amount = 0.04) => 1 + (Math.random() * 2 - 1) * amount;
+
+function strike(source, through, when, length, level, attack = 0.002) {
+  const gain = audio.createGain();
+  const at = audio.currentTime + when;
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.linearRampToValueAtTime(level, at + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0008, at + length);
+  (through ? source.connect(through) : source).connect(gain).connect(audio._bus);
   source.start(at);
-  source.stop(at + length);
+  source.stop(at + length + 0.02);
 }
 
-// Wood and solenoids: a burst of noise around one pitch.
-function knock(pitch, length, level, when = 0) {
+// Solenoid, hardwood cabinet knock, or bakelite snap: bandpass noise burst.
+function knock(pitch, length, level, when = 0, q = 2.4) {
   const filter = audio.createBiquadFilter();
   filter.type = 'bandpass';
-  filter.frequency.value = pitch;
+  filter.frequency.value = pitch * jitter(0.05);
+  filter.Q.value = q;
   const source = audio.createBufferSource();
   source.buffer = noise;
-  strike(source, filter, when, length, level);
+  strike(source, filter, when, length, level, 0.001);
 }
 
-function tone(pitch, length, level, when = 0) {
-  const source = audio.createOscillator();
-  source.frequency.value = pitch;
-  strike(source, null, when, length, level);
+// Pitch-dropping mechanical thump (solenoid armature / rubber rebound / spring release).
+function thump(startPitch, endPitch, length, level, when = 0, type = 'sine') {
+  const osc = audio.createOscillator();
+  osc.type = type;
+  const at = audio.currentTime + when;
+  const j = jitter(0.035);
+  osc.frequency.setValueAtTime(startPitch * j, at);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(20, endPitch * j), at + length);
+  strike(osc, null, when, length, level, 0.0015);
 }
 
-// A chime bar: overtones that are out of tune with each other and fade faster.
+function tone(pitch, length, level, when = 0, type = 'sine') {
+  const osc = audio.createOscillator();
+  osc.type = type;
+  osc.frequency.value = pitch * jitter(0.006);
+  strike(osc, null, when, length, level, 0.003);
+}
+
+// Brass/bronze chime bar with realistic inharmonic overtones and soft mallet attack.
 function chime(pitch, length, level, when = 0) {
-  tone(pitch, length, level, when);
-  tone(pitch * 2.76, length / 2, level * .4, when);
-  tone(pitch * 5.4, length / 4, level * .2, when);
+  tone(pitch, length, level, when, 'sine');
+  tone(pitch * 2.756, length * 0.48, level * 0.34, when, 'sine');
+  tone(pitch * 5.404, length * 0.24, level * 0.14, when, 'sine');
+  knock(pitch * 1.9, 0.018, level * 0.28, when, 3.5);
 }
 
 const sounds = {
-  bumper() { knock(1800, .05, 1.5); tone(140, .08, .3); chime(1320, .25, .05); },
-  sling() { knock(1200, .06, 2.5); },
-  target() { knock(700, .07, 2.5); chime(880, .5, .15); },
-  flipperUp() { knock(450, .07, 2.5); tone(90, .1, .35); },
-  flipperDown() { knock(300, .05, 8); },
-  launch() { knock(900, .12, 2.5); tone(200, .2, .3); },
-  leg() { [660, 880, 1100, 1320].forEach((pitch, i) => chime(pitch, .8, .16, i * .14)); },
-  drain() { [0, .12, .27].forEach((when, i) => knock(350 - i * 80, .09, 4, when)); },
-  over() { [880, 660, 440].forEach((pitch, i) => chime(pitch, 1.1, .18, i * .3)); },
+  bumper() {
+    knock(2200, 0.028, 1.3, 0, 3.0);   // steel-on-bakelite click
+    knock(520, 0.055, 0.9, 0.004, 1.6); // wood body resonance
+    thump(195, 72, 0.075, 0.42);       // solenoid coil kick
+    chime(1318, 0.34, 0.065);          // bright brass bell ring
+  },
+  sling() {
+    knock(1350, 0.04, 1.6, 0, 2.2);    // taut rubber thwack
+    thump(160, 62, 0.065, 0.35);       // solenoid kick
+    knock(390, 0.06, 0.7, 0.006, 1.5); // cabinet knock
+  },
+  target() {
+    knock(980, 0.032, 1.9, 0, 3.2);    // ivory drop target snap
+    knock(340, 0.065, 1.0, 0.012, 1.8);// wood bottom-out
+    chime(880, 0.62, 0.14);            // warm bronze chime
+  },
+  rollover() {
+    chime(1174.66, 0.38, 0.11);        // bright D6 brass ping
+  },
+  rolloverBonus() {
+    [783.99, 987.77, 1174.66].forEach((pitch, i) => chime(pitch, 0.65, 0.13, i * 0.09));
+  },
+  flipperUp() {
+    knock(620, 0.042, 1.8, 0, 2.0);    // heavy solenoid pull-in
+    knock(1950, 0.016, 0.85, 0.004, 3.2); // metal stop clack
+    thump(118, 52, 0.08, 0.44);        // walnut cabinet thump
+  },
+  flipperDown() {
+    knock(360, 0.038, 1.7, 0, 1.8);    // coil release stop
+    thump(84, 42, 0.055, 0.24);
+  },
+  launch() {
+    knock(1650, 0.045, 1.1, 0, 3.0);   // steel plunger strike
+    thump(130, 310, 0.14, 0.22, 0, 'triangle'); // coiled spring twang
+    knock(680, 0.11, 0.9, 0.02, 1.6);  // shooter lane rush
+  },
+  leg() {
+    // Target bank reset clack + ascending 1930s tubular brass chime fanfare.
+    knock(460, 0.045, 1.2, 0, 2.0);
+    knock(780, 0.03, 0.9, 0.035, 2.5);
+    [523.25, 659.25, 783.99, 1046.5].forEach((pitch, i) => chime(pitch, 1.05, 0.15, 0.05 + i * 0.13));
+  },
+  drain() {
+    [0, 0.11, 0.26].forEach((when, i) => {
+      knock(380 - i * 85, 0.075, 2.0 - i * 0.35, when, 1.8);
+      thump(110 - i * 20, 48, 0.06, 0.18, when);
+    });
+  },
+  over() {
+    [783.99, 659.25, 523.25].forEach((pitch, i) => chime(pitch, 1.35, 0.16, i * 0.28));
+  },
 };
 
 function play(name) {
   if (audio && !muted) sounds[name]();
 }
 
+function updateRollSound() {
+  if (!audio || !rollGain) return;
+  const now = audio.currentTime;
+  if (muted || !game.ball || game.over) {
+    rollGain.gain.setTargetAtTime(0, now, 0.04);
+    return;
+  }
+  const speed = Math.hypot(game.ball.vx, game.ball.vy);
+  const vol = speed > 35 ? Math.min(0.11, (speed - 35) / 1600 * 0.11) : 0;
+  rollGain.gain.setTargetAtTime(vol, now, 0.035);
+  rollFilter.frequency.setTargetAtTime(190 + Math.min(520, speed * 0.32), now, 0.04);
+}
+
 // What the table did since the last frame, read from its state so the rules stay free of sound.
 const snapshot = g => ({
   bumpers: [...g.bumperFlash], slings: [...g.slingFlash], down: [...g.down], resetIn: g.resetIn,
+  rolloversLit: [...(g.rolloversLit || [])], rolloverResetIn: g.rolloverResetIn || 0,
   balls: g.balls, charge: g.charge, left: g.input.left, right: g.input.right,
 });
 
@@ -427,6 +1628,8 @@ function listen() {
   const was = heard, is = heard = snapshot(game);
   if (is.bumpers.some((t, i) => t > was.bumpers[i])) play('bumper');
   if (is.slings.some((t, i) => t > was.slings[i])) play('sling');
+  if (is.rolloverResetIn > was.rolloverResetIn) play('rolloverBonus');
+  else if (is.rolloversLit.some((lit, i) => lit && !was.rolloversLit[i])) play('rollover');
   // The set timer only starts when all three targets are down, which is when a leg is reached.
   if (is.resetIn > was.resetIn) play('leg');
   else if (is.down.some((down, i) => down && !was.down[i])) play('target');
@@ -435,6 +1638,7 @@ function listen() {
   }
   if (was.charge > 0 && is.charge === 0 && game.ball?.vy < -500) play('launch');
   if (is.balls < was.balls) play(game.over ? 'over' : 'drain');
+  updateRollSound();
 }
 
 const keys = { ArrowLeft: 'left', ShiftLeft: 'left', ArrowRight: 'right', ShiftRight: 'right', Space: 'plunge' };
@@ -458,15 +1662,19 @@ function start(saved) {
   game = saved.score === undefined ? Table.newGame() : saved;
   window.claude?.hot?.snapshot(() => game);
   heard = snapshot(game);
-  let last = performance.now();
-  requestAnimationFrame(function frame(now) {
-    // Played at 0.8 of real time: slows the ball without changing its paths.
-    Table.advance(game, 0.8 * Math.max(0, Math.min(0.033, (now - last) / 1000)));
-    last = now;
-    listen();
-    draw();
-    requestAnimationFrame(frame);
-  });
+  const boot = async () => {
+    await initGraphics();
+    let last = performance.now();
+    requestAnimationFrame(function frame(now) {
+      // Played at 0.8 of real time: slows the ball without changing its paths.
+      Table.advance(game, 0.8 * Math.max(0, Math.min(0.033, (now - last) / 1000)));
+      last = now;
+      listen();
+      draw();
+      requestAnimationFrame(frame);
+    });
+  };
+  document.fonts?.ready ? document.fonts.ready.then(boot) : boot();
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 </script>
