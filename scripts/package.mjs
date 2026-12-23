@@ -9,7 +9,7 @@ import { crc32, deflateRawSync } from 'node:zlib';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'out'), stage = join(out, 'East-Delta');
-const shipped = ['index.html', 'table.js', 'fonts', 'textures', 'cards'];
+const shipped = ['index.html', 'table.js', 'fonts', 'textures', 'cards', 'LICENSE'];
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 
 if (git('status', '--porcelain', '--', ...shipped)) {
@@ -22,7 +22,7 @@ mkdirSync(stage, { recursive: true });
 for (const item of shipped) cpSync(join(root, item), join(stage, item), { recursive: true });
 writeFileSync(join(stage, 'games.json'), JSON.stringify([{ name: 'East Delta: The Africa Airship', page: 'index.html', kind: 'Arcade' }], null, 2) + '\n');
 writeFileSync(join(stage, 'CREDITS.txt'), `East Delta: The Africa Airship, a pinball game by Erlbon: https://github.com/Erlbon/East-Delta at ${commit}.
-No licence has been chosen for the game yet.
+Copyright 2026 Erlbon. Apache License 2.0 (see LICENSE).
 
 The sounds are made in the page from oscillators and noise. There are no audio files.
 
