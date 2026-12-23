@@ -9,7 +9,7 @@ import { crc32, deflateRawSync } from 'node:zlib';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'out'), stage = join(out, 'East-Delta');
-const shipped = ['index.html', 'table.js', 'fonts', 'textures'];
+const shipped = ['index.html', 'table.js', 'fonts', 'textures', 'cards'];
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 
 if (git('status', '--porcelain', '--', ...shipped)) {
