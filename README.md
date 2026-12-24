@@ -41,6 +41,7 @@ The game is one web page, `index.html`. The table, the physics and the rules are
 
 ```
 node --test test.js          # the tests
+python scripts/wood.py       # draws the wood pictures in textures/ (needs numpy and pillow)
 node scripts/package.mjs     # makes out/East-Delta.zip and out/SHA256SUMS.txt
 ```
 
