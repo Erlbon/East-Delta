@@ -47,6 +47,8 @@ node scripts/package.mjs     # makes out/East-Delta.zip and out/SHA256SUMS.txt
 
 Commit your changes before you make the package: `CREDITS.txt` names the commit.
 
+To make a release, write the new version number in the first line of `RELEASE-NOTES.md`, and what is new below it. When this is merged to `main`, GitHub Actions runs the tests and publishes the package.
+
 ## Questions and problems
 
 [Open an issue](https://github.com/Erlbon/East-Delta/issues).
