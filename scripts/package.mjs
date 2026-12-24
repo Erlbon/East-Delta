@@ -26,6 +26,8 @@ Copyright 2026 Erlbon. Apache License 2.0 (see LICENSE).
 
 The sounds are made in the page from oscillators and noise. There are no audio files.
 
+The wood pictures in textures/ are drawn by scripts/wood.py. No photograph is used.
+
 The typeface fonts/Jost-*.ttf is Jost by Owen Earl (indestructible type*), SIL Open Font License 1.1 (see fonts/Jost-OFL.txt).
 `);
 

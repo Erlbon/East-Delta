@@ -919,7 +919,7 @@ function drawBackglass() {
   if (glass.getAttribute('aria-label') !== label) glass.setAttribute('aria-label', label);
 }
 
-// Bake calm, classic pinstriped playfield over real photographic dark walnut & honey maple veneer.
+// Bake calm, classic pinstriped playfield over dark walnut & honey maple veneer (textures/, drawn by scripts/wood.py).
 function buildBoardCache() {
   const cv = makeCanvas(800, 1600);
   const c = cv.getContext('2d');
@@ -1239,7 +1239,7 @@ function drawSlings() {
     fillPath(ctx, points, 'rgba(0,0,0,0.42)');
     ctx.restore();
 
-    // Real light honey maple inlaid sling block with grain running along its angled face.
+    // Light honey maple inlaid sling block with grain running along its angled face.
     ctx.save();
     path(ctx, points, true);
     ctx.clip();
