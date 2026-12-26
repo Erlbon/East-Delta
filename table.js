@@ -1,7 +1,7 @@
 // Table layout, physics and rules. No DOM here, so it runs under node and can be ported.
 const Table = (() => {
   const GRAVITY = 900, MAX_SPEED = 1800, STEP = 0.001, BALL_R = 9;
-  const FLIPPER_LEN = 58, FLIPPER_R = 7, SWING = 0.52, FLIP_UP = 18, FLIP_DOWN = 14;
+  const FLIPPER_LEN = 58, FLIPPER_R = 7, FLIPPER_R_BASE = 9.2, FLIPPER_R_TIP = 4.2, SWING = 0.52, FLIP_UP = 18, FLIP_DOWN = 14;
 
   const seg = (ax, ay, bx, by, r = 3) => ({ ax, ay, bx, by, r });
 
@@ -42,11 +42,11 @@ const Table = (() => {
   // Colour and point tiers follow measured hit frequency (200 simulated games):
   // rarer upper bumpers pay more; common lower bumpers pay less.
   const bumperPoints = { green: 100, yellow: 200, cobalt: 300, red: 500, cream: 1000 };
-  const mushroom = (x, y, cap, r = 15, kick = 220) => ({ x, y, r, cap, kick, points: bumperPoints[cap] });
-  const bumpers = [mushroom(185, 195, 'cream'), mushroom(185, 420, 'yellow', 18)];
+  const mushroom = (x, y, cap, r = 15, kick = 360) => ({ x, y, r, cap, kick, points: bumperPoints[cap] });
+  const bumpers = [mushroom(185, 195, 'cream')];
   for (const [x, y, cap, r, kick] of [
-    [118, 218, 'cream', 15, 380], [108, 270, 'red'], [148, 305, 'cobalt'], [62, 290, 'cobalt'],
-    [115, 375, 'yellow'], [85, 450, 'yellow'], [62, 525, 'green', 20, 380],
+    [118, 218, 'cream', 15, 520], [108, 270, 'red'], [62, 290, 'cobalt'],
+    [115, 375, 'yellow'], [85, 450, 'yellow'], [62, 525, 'green', 20, 520],
   ]) bumpers.push(mushroom(x, y, cap, r, kick), mushroom(370 - x, y, cap, r, kick));
   const targets = [seg(28, 322, 28, 346, 4), seg(28, 354, 28, 378, 4), seg(28, 386, 28, 410, 4)];
   const flippers = [
@@ -179,7 +179,7 @@ const Table = (() => {
       const p = closest(s, ball.x, ball.y);
       if (collide(ball, p, s.r, 0.45) > 90) {
         // Above about 400 the two slings can rally the ball forever.
-        kick(ball, p, 340);
+        kick(ball, p, 390);
         g.slingFlash[i] = 0.12;
         g.score += 10;
       }
@@ -210,9 +210,11 @@ const Table = (() => {
 
     flippers.forEach((f, i) => {
       const a = g.angle[i];
-      const s = seg(f.x, f.y, f.x + FLIPPER_LEN * Math.cos(a), f.y + FLIPPER_LEN * Math.sin(a));
-      const p = closest(s, ball.x, ball.y);
-      collide(ball, p, FLIPPER_R, 0.3, -omega[i] * (p.y - f.y), omega[i] * (p.x - f.x));
+      const dx = FLIPPER_LEN * Math.cos(a), dy = FLIPPER_LEN * Math.sin(a);
+      const t = Math.max(0, Math.min(1, ((ball.x - f.x) * dx + (ball.y - f.y) * dy) / (FLIPPER_LEN * FLIPPER_LEN)));
+      const p = { x: f.x + dx * t, y: f.y + dy * t };
+      const r = FLIPPER_R_BASE + (FLIPPER_R_TIP - FLIPPER_R_BASE) * t;
+      collide(ball, p, r, 0.3, -omega[i] * (p.y - f.y), omega[i] * (p.x - f.x));
     });
 
     if (ball.y > 815) drain(g);
@@ -222,6 +224,6 @@ const Table = (() => {
     for (let n = Math.round(seconds / STEP); n > 0; n--) tick(g, STEP);
   }
 
-  return { newGame, advance, walls, rolloverGuides, rollovers, gate, slings, bumpers, targets, flippers, legs, BALL_R, FLIPPER_LEN, FLIPPER_R };
+  return { newGame, advance, walls, rolloverGuides, rollovers, gate, slings, bumpers, targets, flippers, legs, BALL_R, FLIPPER_LEN, FLIPPER_R, FLIPPER_R_BASE, FLIPPER_R_TIP };
 })();
 if (typeof module !== 'undefined') module.exports = Table;
