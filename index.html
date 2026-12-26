@@ -190,6 +190,91 @@ h1 {
   width: 92%;
 }
 
+.view-btn {
+  appearance: none;
+  margin-top: 2px;
+  padding: 5px 14px;
+  font: 600 0.74rem var(--display);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--brass-bright);
+  background: linear-gradient(180deg, rgba(48, 28, 16, 0.92), rgba(22, 12, 7, 0.96));
+  border: 1px solid rgba(201, 161, 78, 0.58);
+  cursor: pointer;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  transition: filter 120ms ease, border-color 120ms ease;
+}
+.view-btn:hover { filter: brightness(1.18); border-color: var(--brass-bright); }
+.view-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* Compact top HUD shown only in Wide (fullscreen-width follow-ball) mode. */
+#wide-hud {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 24px;
+  background: linear-gradient(180deg, rgba(16, 9, 5, 0.94) 0%, rgba(16, 9, 5, 0.80) 100%);
+  border-bottom: 1.5px solid rgba(201, 161, 78, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+}
+.hud-group { display: flex; align-items: center; gap: 18px; }
+.hud-stat { display: flex; align-items: baseline; gap: 7px; }
+.hud-label { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(236, 208, 132, 0.72); }
+.hud-value { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.05em; color: var(--ivory); font-variant-numeric: tabular-nums; }
+.hud-balls { display: flex; align-items: center; gap: 5px; }
+.hud-ball { width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8dc, #9f9689 55%, #2d251f); box-shadow: 0 0 0 1px rgba(201, 161, 78, 0.5); }
+.hud-ball.spent { background: rgba(14, 8, 5, 0.85); box-shadow: inset 0 0 0 1px rgba(201, 161, 78, 0.3); }
+#wide-status { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Wide mode: zoomed-in playfield (showing ~50-55% vertically) with calm ball tracking. */
+body.wide { overflow: hidden; }
+body.wide main {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+}
+body.wide .back { display: none; }
+body.wide #wide-hud { display: flex; }
+body.wide .table-frame {
+  position: relative;
+  width: min(88vw, 1020px);
+  max-width: 100vw;
+  height: 100vh;
+  padding: 0 13px;
+  border: 0;
+  overflow: hidden;
+  display: block;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+}
+body.wide .table-frame .miter-t,
+body.wide .table-frame .miter-b { display: none; }
+body.wide .table-frame .miter-l,
+body.wide .table-frame .miter-r {
+  position: absolute;
+  top: 0; bottom: 0;
+  clip-path: none;
+  z-index: 10;
+}
+body.wide .table-frame::after { display: none; }
+body.wide #table {
+  width: 100%;
+  height: auto;
+  max-width: none;
+  aspect-ratio: 1 / 2;
+  display: block;
+  will-change: transform;
+  box-shadow: none;
+}
+
 @media (max-aspect-ratio: 1/1) {
   main { flex-direction: column; gap: 10px; padding: 12px; }
   .back { flex: 2; min-height: 0; width: 100%; max-height: none; }
@@ -201,6 +286,16 @@ h1 {
 </style>
 </head>
 <body>
+<header id="wide-hud" aria-label="Score and flight status">
+  <div class="hud-group">
+    <div class="hud-stat"><span class="hud-label">Score</span><span class="hud-value" id="hud-score">0</span></div>
+    <div class="hud-stat"><span class="hud-label">Balls</span><span class="hud-balls" id="hud-balls"></span></div>
+    <div class="hud-stat"><span class="hud-label">Leg</span><span class="hud-value" id="hud-leg">YAMBOL</span></div>
+    <div class="hud-stat"><span class="hud-label">KM</span><span class="hud-value" id="hud-km">0</span></div>
+  </div>
+  <span id="wide-status"></span>
+  <button type="button" class="view-btn" id="view-toggle-wide">Classic view (V)</button>
+</header>
 <main>
   <h1>East Delta: The Africa Airship</h1>
   <div class="back">
@@ -210,7 +305,8 @@ h1 {
       <canvas id="backglass" width="800" height="940" role="img"></canvas>
     </div>
     <p id="status" aria-live="polite"></p>
-    <p class="keys">Click the machine, then: ← → or Shift for flippers, hold Space to launch, Enter for a new game, M for sound on or off.</p>
+    <p class="keys">Click the machine, then: ← → or Shift for flippers, hold Space to launch, Enter for a new game, M for sound on or off, V for Wide view.</p>
+    <button type="button" class="view-btn" id="view-toggle">Wide view (V)</button>
   </div>
   <div class="frame table-frame">
     <span class="miter miter-t"></span><span class="miter miter-b"></span>
@@ -252,7 +348,12 @@ const PALETTE = {
 
 let game;
 let texturesReady = false;
-let woodDarkCanvas, woodDarkHorizCanvas, woodLightCanvas, woodCabinetCanvas, boardCache, backCache, ballSprite;
+let woodDarkCanvas, woodDarkHorizCanvas, woodLightCanvas, woodCabinetCanvas, boardCache, boardCacheWide, backCache, ballSprite;
+let viewMode = 'classic';
+try {
+  if (localStorage.getItem('east-delta-view') === 'wide') viewMode = 'wide';
+} catch {}
+let camY = 0;
 
 // Deterministic PRNG for procedural wood grain, pores and brushed metal.
 function mulberry32(seed) {
@@ -920,10 +1021,10 @@ function drawBackglass() {
 }
 
 // Bake calm, classic pinstriped playfield over dark walnut & honey maple veneer (textures/, drawn by scripts/wood.py).
-function buildBoardCache() {
-  const cv = makeCanvas(800, 1600);
+function buildBoardCache(scale = 2) {
+  const cv = makeCanvas(400 * scale, 800 * scale);
   const c = cv.getContext('2d');
-  c.setTransform(2, 0, 0, 2, 0, 0);
+  c.setTransform(scale, 0, 0, scale, 0, 0);
 
   // Outer cabinet surround/spandrels in horizontal-grain dark walnut (separate wood from the playfield bed).
   c.drawImage(woodDarkHorizCanvas, 0, 80, 720, 900, 0, 0, 400, 800);
@@ -1087,10 +1188,6 @@ function buildBoardCache() {
     text(c, letter, 0, 0, `700 22px ${DISPLAY_FONT}`, '#ecd084');
     c.restore();
   });
-
-  // Clean single light-maple collar ring under the centre bumper.
-  const centre = Table.bumpers[1];
-  disc(c, centre.x, centre.y, centre.r + 6.5, '#e8d7b2');
 
   // Quiet bottom EAST DELTA plaque.
   trackedText(c, 'EAST DELTA', 185, 779, `600 13px ${DISPLAY_FONT}`, '#e8d7b2', 2.4);
@@ -1309,37 +1406,48 @@ function drawTargets() {
   });
 }
 
+// Exact tangent-rounded tapered capsule path (smooth straight sides between two unequal circles).
+function taperedCapsule(c, x1, y1, r1, x2, y2, r2) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const dist = Math.hypot(dx, dy);
+  const baseAngle = Math.atan2(dy, dx);
+  const spread = Math.asin(Math.max(-1, Math.min(1, (r1 - r2) / dist)));
+  c.beginPath();
+  c.arc(x1, y1, r1, baseAngle + Math.PI / 2 - spread, baseAngle - Math.PI / 2 + spread, false);
+  c.arc(x2, y2, r2, baseAngle - Math.PI / 2 + spread, baseAngle + Math.PI / 2 - spread, false);
+  c.closePath();
+}
+
 function drawFlippers() {
+  const rBase = Table.FLIPPER_R_BASE ?? 9.2;
+  const rTip = Table.FLIPPER_R_TIP ?? 4.2;
   Table.flippers.forEach((f, i) => {
     const a = game.angle[i];
-    const tip = [f.x + Table.FLIPPER_LEN * Math.cos(a), f.y + Table.FLIPPER_LEN * Math.sin(a)];
+    const tx = f.x + Table.FLIPPER_LEN * Math.cos(a);
+    const ty = f.y + Table.FLIPPER_LEN * Math.sin(a);
 
-    // Cast shadow.
-    ctx.lineWidth = Table.FLIPPER_R * 2 + 1;
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.48)';
-    path(ctx, [[f.x + 3.5, f.y + 5.5], [tip[0] + 3.5, tip[1] + 5.5]]);
-    ctx.stroke();
+    // Offset cast shadow matching the exact tapered silhouette.
+    taperedCapsule(ctx, f.x + 3.5, f.y + 5.5, rBase + 0.3, tx + 3.5, ty + 5.5, rTip + 0.3);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.46)';
+    ctx.fill();
 
-    // Thick oxblood rubber sleeve wrapping the flipper.
-    ctx.lineWidth = Table.FLIPPER_R * 2 + 0.6;
-    ctx.strokeStyle = PALETTE.oxblood;
-    path(ctx, [[f.x, f.y], [tip[0], tip[1]]]);
-    ctx.stroke();
+    // Thick oxblood rubber sleeve wrapping the tapered bat.
+    taperedCapsule(ctx, f.x, f.y, rBase, tx, ty, rTip);
+    ctx.fillStyle = PALETTE.oxblood;
+    ctx.fill();
 
-    // Top ivory bakelite core inlay.
-    ctx.lineWidth = Table.FLIPPER_R * 2 - 5;
-    ctx.strokeStyle = PALETTE.parchment;
-    path(ctx, [[f.x, f.y], [tip[0], tip[1]]]);
-    ctx.stroke();
+    // Inner ivory bakelite tapered core inlay.
+    taperedCapsule(ctx, f.x, f.y, rBase - 2.6, tx, ty, Math.max(1.8, rTip - 2.0));
+    ctx.fillStyle = PALETTE.parchment;
+    ctx.fill();
 
-    // Subtle highlight line along top edge.
-    ctx.lineWidth = 1.4;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-    path(ctx, [[f.x - 0.8, f.y - 1.2], [tip[0] - 0.8, tip[1] - 1.2]]);
-    ctx.stroke();
+    // Subtle specular sheen along the upper tapered ridge.
+    taperedCapsule(ctx, f.x - 0.6, f.y - 1.2, (rBase - 3.6) * 0.45, tx - 0.4, ty - 0.8, 0.8);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.fill();
 
-    // Turned brass pivot cap with screw slot.
-    brassScrew(ctx, f.x, f.y, 4.6, a);
+    // Turned brass pivot cap with slotted screw.
+    brassScrew(ctx, f.x, f.y, 5.2, a);
   });
 }
 
@@ -1362,14 +1470,141 @@ function drawPlunger() {
   ctx.fillRect(369, tipY - 2, 12, 3.2);
 }
 
+function activeBoardScale() {
+  return viewMode === 'wide' ? 3 : 2;
+}
+
+function activeBoardCache() {
+  if (viewMode === 'wide') {
+    if (!boardCacheWide) boardCacheWide = buildBoardCache(3);
+    return boardCacheWide;
+  }
+  return boardCache;
+}
+
+function syncCanvasResolution() {
+  const scale = activeBoardScale();
+  const wantW = 400 * scale;
+  const wantH = 800 * scale;
+  if (tableCanvas.width !== wantW || tableCanvas.height !== wantH) {
+    tableCanvas.width = wantW;
+    tableCanvas.height = wantH;
+  }
+}
+
+function setViewMode(mode, instant = false) {
+  viewMode = mode === 'wide' ? 'wide' : 'classic';
+  document.body.classList.toggle('wide', viewMode === 'wide');
+  try { localStorage.setItem('east-delta-view', viewMode); } catch {}
+  if (viewMode !== 'wide') {
+    camY = 0;
+    tableCanvas.style.transform = '';
+  } else if (instant) {
+    updateCamera(10);
+  }
+  if (texturesReady) {
+    syncCanvasResolution();
+    draw();
+  }
+}
+
+function updateCamera(dt) {
+  if (viewMode !== 'wide') return;
+  const renderW = tableCanvas.clientWidth || (window.innerWidth - 26);
+  const renderH = renderW * 2;
+  const viewH = window.innerHeight;
+  const maxScrollPx = Math.max(0, renderH - viewH);
+  if (maxScrollPx === 0) {
+    camY = 0;
+    tableCanvas.style.transform = 'translateY(0px)';
+    return;
+  }
+  const pxPerUnit = renderH / 800;
+  let targetY = maxScrollPx; // Resting fallback frames the lower playfield, flippers & plunger.
+  if (game.ball) {
+    // Gentle velocity look-ahead and calmer damping so rapid bumper bounces don't whip the screen.
+    const lookAhead = Math.max(-25, Math.min(75, game.ball.vy * 0.08));
+    targetY = (game.ball.y + lookAhead) * pxPerUnit - viewH * 0.48;
+  } else if (game.over) {
+    targetY = maxScrollPx * 0.35;
+  }
+  targetY = Math.max(0, Math.min(maxScrollPx, targetY));
+  const rate = game.ball && game.ball.vy > 260 ? 7.5 : 4.5;
+  camY += (targetY - camY) * (1 - Math.exp(-rate * dt));
+  tableCanvas.style.transform = `translateY(${-camY.toFixed(1)}px)`;
+}
+
+function updateWideHud(status) {
+  if (viewMode !== 'wide') return;
+  const scoreEl = document.getElementById('hud-score');
+  const legEl = document.getElementById('hud-leg');
+  const kmEl = document.getElementById('hud-km');
+  const ballsEl = document.getElementById('hud-balls');
+  const statusEl = document.getElementById('wide-status');
+  const scoreTxt = game.score.toLocaleString('en-GB');
+  if (scoreEl.textContent !== scoreTxt) scoreEl.textContent = scoreTxt;
+  const legTxt = Table.legs[game.leg].name.toUpperCase();
+  if (legEl.textContent !== legTxt) legEl.textContent = legTxt;
+  const kmTxt = String(Table.legs[game.leg].km);
+  if (kmEl.textContent !== kmTxt) kmEl.textContent = kmTxt;
+  if (statusEl.textContent !== status) statusEl.textContent = status;
+  if (ballsEl.dataset.count !== String(game.balls)) {
+    ballsEl.dataset.count = String(game.balls);
+    ballsEl.innerHTML = [0, 1, 2]
+      .map(i => `<span class="hud-ball${i < game.balls ? '' : ' spent'}"></span>`)
+      .join('');
+  }
+}
+
+function drawDeathZone() {
+  const b = game.ball;
+  const inCenterGap = b && b.vy > 0 && b.x > 140 && b.x < 230 && b.y > 650;
+  const boost = inCenterGap ? Math.min(1, (b.y - 650) / 90) : 0;
+
+  ctx.save();
+  // Soft translucent oxblood cone fanning down through the centre flipper gap to the drain.
+  const coneGrad = ctx.createLinearGradient(185, 678, 185, 800);
+  coneGrad.addColorStop(0, `rgba(184, 29, 20, ${0.0 + boost * 0.08})`);
+  coneGrad.addColorStop(0.45, `rgba(184, 29, 20, ${0.12 + boost * 0.22})`);
+  coneGrad.addColorStop(1, `rgba(218, 38, 28, ${0.28 + boost * 0.36})`);
+  fillPath(ctx, [[185, 678], [226, 800], [144, 800]], coneGrad);
+
+  // Subtle fading edge rules hinting at the cone silhouette.
+  const edgeGrad = ctx.createLinearGradient(185, 678, 185, 800);
+  edgeGrad.addColorStop(0, 'rgba(255, 110, 82, 0)');
+  edgeGrad.addColorStop(0.55, `rgba(255, 110, 82, ${0.12 + boost * 0.20})`);
+  edgeGrad.addColorStop(1, `rgba(255, 110, 82, ${0.28 + boost * 0.28})`);
+  ctx.strokeStyle = edgeGrad;
+  ctx.lineWidth = 1.0;
+  path(ctx, [[144, 800], [185, 678], [226, 800]]);
+  ctx.stroke();
+
+  // Subtle crimson glow at the bottom of the left/right side outlanes when a ball heads down them.
+  const outlanes = [
+    [10, 40, b && b.x < 40 && b.y > 580],
+    [330, 360, b && b.x > 330 && b.x < 360 && b.y > 580],
+  ];
+  for (const [x1, x2, hot] of outlanes) {
+    const og = ctx.createLinearGradient(0, 620, 0, 800);
+    og.addColorStop(0, 'rgba(184, 29, 20, 0)');
+    og.addColorStop(1, `rgba(218, 38, 28, ${hot ? 0.50 : 0.16})`);
+    ctx.fillStyle = og;
+    ctx.fillRect(x1, 620, x2 - x1, 180);
+  }
+  ctx.restore();
+}
+
 function draw() {
   if (!texturesReady) return;
+  syncCanvasResolution();
+  const scale = activeBoardScale();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(boardCache, 0, 0);
-  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.drawImage(activeBoardCache(), 0, 0);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
+  drawDeathZone();
   drawRollovers();
   for (const w of Table.walls) rail(w, w.r * 2);
   rail(Table.gate, 2.2);
@@ -1391,11 +1626,15 @@ function draw() {
   // Cabinet top glass reflection & inner vignette.
   drawGlassOverlay(ctx, 400, 800);
 
-  drawBackglass();
   const next = Table.legs[game.leg + 1];
   const status = game.message || (next ? `Knock down all three targets to reach ${next.name}` : 'Over the Nile');
   const element = document.getElementById('status');
   if (element.textContent !== status) element.textContent = status;
+  if (viewMode === 'wide') {
+    updateWideHud(status);
+  } else {
+    drawBackglass();
+  }
 }
 
 function loadImage(src) {
@@ -1647,6 +1886,7 @@ addEventListener('keydown', e => {
   if (!audio) openAudio(new AudioContext());
   audio.resume();
   if (e.code === 'KeyM' && !e.repeat) muted = !muted;
+  if (e.code === 'KeyV' && !e.repeat) setViewMode(viewMode === 'wide' ? 'classic' : 'wide');
   if (e.code === 'Enter' && game.over) game = Table.newGame();
   if (keys[e.code]) {
     e.preventDefault();
@@ -1662,14 +1902,20 @@ function start(saved) {
   game = saved.score === undefined ? Table.newGame() : saved;
   window.claude?.hot?.snapshot(() => game);
   heard = snapshot(game);
+  document.getElementById('view-toggle')?.addEventListener('click', () => setViewMode('wide', true));
+  document.getElementById('view-toggle-wide')?.addEventListener('click', () => setViewMode('classic'));
+  addEventListener('resize', () => { if (viewMode === 'wide') updateCamera(10); });
   const boot = async () => {
     await initGraphics();
+    setViewMode(viewMode, true);
     let last = performance.now();
     requestAnimationFrame(function frame(now) {
+      const rawDt = Math.max(0, Math.min(0.033, (now - last) / 1000));
       // Played at 0.8 of real time: slows the ball without changing its paths.
-      Table.advance(game, 0.8 * Math.max(0, Math.min(0.033, (now - last) / 1000)));
+      Table.advance(game, 0.8 * rawDt);
       last = now;
       listen();
+      updateCamera(rawDt);
       draw();
       requestAnimationFrame(frame);
     });
